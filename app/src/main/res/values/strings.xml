@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">ARAHIN</string>
+    <string name="search_hint">Cari tempat atau alamat</string>
+    <string name="poi_loading">Memuat tempat…</string>
+    <string name="splash_cd">Memuat ARAHIN</string>
+    <string name="splash_tagline">ASISTEN RUTE &amp; ARAH</string>
+    <string name="splash_map">PETA</string>
+    <string name="splash_gps">LOKASI</string>
+    <string name="splash_poi">TEMPAT</string>
+    <string name="cd_clear">Hapus</string>
+    <string name="cd_my_location">Lokasi saya</string>
+    <string name="cd_layers">Jenis peta</string>
+    <string name="cd_close_route">Tutup rute</string>
+    <string name="cd_mute">Suara petunjuk</string>
+    <string name="mode_car">Mobil</string>
+    <string name="mode_bike">Sepeda</string>
+    <string name="mode_foot">Jalan</string>
+    <string name="start">Mulai</string>
+    <string name="stop">Keluar</string>
+    <string name="cd_voice">Cari dengan suara</string>
+    <string name="cd_ai_search">Cari dengan AI</string>
+    <string name="cd_ai_chat">Asisten AI</string>
+    <string name="cd_gps_info">Info GPS</string>
+    <string name="ai_summary">Ringkas</string>
+    <string name="chat_hint">Tanya apa saja tentang perjalananmu…</string>
+    <string name="cd_send">Kirim</string>
+</resources>

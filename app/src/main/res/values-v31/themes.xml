@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Android 12+: splash screen sistem memakai latar & logo yang sama dengan layar pembuka di dalam app
+        (view_splash.xml), jadi saat app selesai dibuka keduanya menyambung tanpa kedip.
+    -->
+    <style name="Theme.NaviMaps" parent="Base.Theme.NaviMaps">
+        <item name="android:windowSplashScreenBackground">@color/cp_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

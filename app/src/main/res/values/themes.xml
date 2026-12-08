@@ -1,0 +1,203 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ============ TEMA CYBERPUNK (selalu gelap) ============ -->
+    <style name="Base.Theme.NaviMaps" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- warna utama neon -->
+        <item name="colorPrimary">@color/neon_cyan</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cp_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/neon_cyan</item>
+        <item name="colorSecondary">@color/neon_magenta</item>
+        <item name="colorOnSecondary">@color/brand_on_primary</item>
+        <item name="colorSecondaryContainer">@color/cp_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/neon_magenta</item>
+        <item name="colorTertiary">@color/neon_yellow</item>
+        <item name="colorOnTertiary">@color/brand_on_primary</item>
+        <item name="colorTertiaryContainer">#FF3A3600</item>
+        <item name="colorOnTertiaryContainer">@color/neon_yellow</item>
+        <item name="colorError">@color/neon_red</item>
+
+        <!-- permukaan gelap kebiruan -->
+        <item name="android:colorBackground">@color/cp_bg</item>
+        <item name="colorSurface">@color/cp_surface</item>
+        <item name="colorSurfaceDim">@color/cp_bg</item>
+        <item name="colorSurfaceBright">@color/cp_surface_highest</item>
+        <item name="colorSurfaceContainerLowest">@color/cp_bg</item>
+        <item name="colorSurfaceContainerLow">@color/cp_surface_low</item>
+        <item name="colorSurfaceContainer">@color/cp_surface_mid</item>
+        <item name="colorSurfaceContainerHigh">@color/cp_surface_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cp_surface_highest</item>
+        <item name="colorSurfaceVariant">@color/cp_surface_highest</item>
+        <item name="colorOnSurface">@color/cp_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/cp_on_surface_var</item>
+        <item name="colorOutline">@color/cp_outline</item>
+        <item name="colorOutlineVariant">#FF1C2542</item>
+
+        <!-- sudut terpotong miring ala HUD -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Cyber.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Cyber.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Cyber.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Cyber.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Cyber.Large</item>
+        <!-- tombol M3 default berbentuk pil -> diganti gaya bersudut terpotong -->
+        <item name="materialButtonStyle">@style/Widget.Cyber.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Cyber.Button.Outlined</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Cyber.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Cyber.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Cyber.Large</item>
+
+        <!-- huruf: condensed untuk isi, monospace kapital untuk judul & tombol -->
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="fontFamily">sans-serif-condensed</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Cyber.Label</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Cyber.Title</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Cyber.Section</item>
+        <item name="materialCardViewStyle">@style/Widget.Cyber.Card</item>
+        <item name="toolbarStyle">@style/Widget.Cyber.Toolbar</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/cp_bg</item>
+
+        <!-- animasi perpindahan layar untuk semua Activity -->
+        <item name="android:windowAnimationStyle">@style/Animation.NaviMaps.Screen</item>
+    </style>
+
+    <style name="Theme.NaviMaps" parent="Base.Theme.NaviMaps" />
+
+    <!-- Perpindahan layar: geser horizontal + fade-through (res/anim/screen_*.xml) -->
+    <style name="Animation.NaviMaps.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
+    </style>
+
+    <!-- Bentuk -->
+    <style name="ShapeAppearance.Cyber.ExtraSmall" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">4dp</item>
+    </style>
+    <style name="ShapeAppearance.Cyber.Small" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">8dp</item>
+    </style>
+    <style name="ShapeAppearance.Cyber.Medium" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+    <style name="ShapeAppearance.Cyber.Large" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+    <!-- kartu HUD: hanya pojok kanan-atas & kiri-bawah yang terpotong -->
+    <style name="ShapeAppearance.Cyber.Card" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+        <item name="cornerSizeBottomLeft">14dp</item>
+    </style>
+
+    <!-- Teks -->
+    <style name="TextAppearance.Cyber.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="TextAppearance.Cyber.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/neon_cyan</item>
+    </style>
+    <style name="TextAppearance.Cyber.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <!-- Label kecil gaya HUD, dipakai di layout: style="@style/TextAppearance.Cyber.Hud" -->
+    <style name="TextAppearance.Cyber.Hud" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- Widget -->
+    <style name="Widget.Cyber.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Card</item>
+        <item name="strokeColor">@color/neon_cyan_dim</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+    </style>
+    <style name="Widget.Cyber.Button" parent="Widget.Material3.Button">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Medium</item>
+    </style>
+    <style name="Widget.Cyber.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Small</item>
+        <item name="strokeColor">@color/neon_cyan_dim</item>
+    </style>
+    <style name="Widget.Cyber.Button.Tonal" parent="Widget.Material3.Button.TonalButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Medium</item>
+    </style>
+    <style name="Widget.Cyber.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Small</item>
+    </style>
+    <style name="Widget.Cyber.IconButton.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Medium</item>
+    </style>
+
+    <style name="Widget.Cyber.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/TextAppearance.Cyber.Title</item>
+        <item name="navigationIconTint">@color/neon_cyan</item>
+        <item name="android:background">@color/cp_bg</item>
+    </style>
+
+    <!-- Tombol pilihan moda (Mobil / Sepeda / Jalan) -->
+    <style name="Widget.NaviMaps.ModeButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">18dp</item>
+        <item name="strokeColor">@color/neon_cyan_dim</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.ExtraSmall</item>
+    </style>
+
+    <!-- Layar pembuka -->
+    <style name="TextAppearance.NaviMaps.SplashTitle" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">0.32</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="TextAppearance.NaviMaps.SplashRow" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/cp_on_surface_var</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="TextAppearance.NaviMaps.Attribution" parent="">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/attribution_text</item>
+        <item name="android:fontFamily">monospace</item>
+    </style>
+</resources>

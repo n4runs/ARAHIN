@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_cari"
+        android:icon="@drawable/ic_search"
+        android:title="Cari"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:iconTint="?attr/colorOnSurface"
+        app:showAsAction="ifRoom|collapseActionView" />
+
+    <item
+        android:id="@+id/action_urut_jarak"
+        android:checkable="true"
+        android:title="Urutkan dari terdekat"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_hapus_semua"
+        android:title="Hapus semua"
+        app:showAsAction="never" />
+</menu>

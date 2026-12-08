@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Layar pembuka di atas peta. Logo diletakkan di tengah dengan ukuran 288dp, sama persis dengan ikon
+    splash screen sistem (Android 12+), jadi perpindahan dari splash sistem ke layar ini tidak terlihat.
+    Hilang dengan efek "melting glitch" (SplashView) setelah peta, lokasi, dan POI siap.
+-->
+<com.example.navimaps.SplashView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/splash"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cp_bg"
+    android:clickable="true"
+    android:contentDescription="@string/splash_cd"
+    android:focusable="true">
+
+    <ImageView
+        android:id="@+id/splashLogo"
+        android:layout_width="288dp"
+        android:layout_height="288dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_launcher_foreground" />
+
+    <!-- separuh atas kosong, teks mulai 96dp di bawah titik tengah layar (tepat di bawah cincin logo) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="96dp">
+
+        <!-- judul + dua bayangan warna untuk efek glitch -->
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/splashTitleCyan"
+                style="@style/TextAppearance.NaviMaps.SplashTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.85"
+                android:text="@string/app_name"
+                android:textColor="@color/neon_cyan" />
+
+            <TextView
+                android:id="@+id/splashTitleMagenta"
+                style="@style/TextAppearance.NaviMaps.SplashTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.85"
+                android:text="@string/app_name"
+                android:textColor="@color/neon_magenta" />
+
+            <TextView
+                android:id="@+id/splashTitle"
+                style="@style/TextAppearance.NaviMaps.SplashTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/neon_yellow" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/TextAppearance.Cyber.Hud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/splash_tagline"
+            android:textColor="@color/neon_cyan_dim" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/splashRowMap"
+                style="@style/TextAppearance.NaviMaps.SplashRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/splashRowGps"
+                style="@style/TextAppearance.NaviMaps.SplashRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/splashRowPoi"
+                style="@style/TextAppearance.NaviMaps.SplashRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/splashBar"
+            android:layout_width="180dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:max="3"
+            app:indicatorColor="@color/neon_cyan"
+            app:trackColor="#2200F0FF"
+            app:trackCornerRadius="0dp"
+            app:trackThickness="2dp" />
+    </LinearLayout>
+    </LinearLayout>
+</com.example.navimaps.SplashView>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar baru masuk dari kanan sambil muncul (shared axis X). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false"
+    android:zAdjustment="top">
+    <translate
+        android:fromXDelta="12%"
+        android:toXDelta="0"
+        android:duration="@integer/screen_anim_duration"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <alpha
+        android:fromAlpha="0"
+        android:toAlpha="1"
+        android:startOffset="@integer/screen_anim_fade_offset"
+        android:duration="@integer/screen_anim_fade_in"
+        android:interpolator="@android:interpolator/linear_out_slow_in" />
+</set>

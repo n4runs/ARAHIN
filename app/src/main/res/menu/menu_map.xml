@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menu utama peta. Submenu "Jenis peta" mengikuti materi P7 (Normal / Hybrid / Terrain / Satelit). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menu_quest"
+        android:icon="@drawable/ic_quest"
+        android:title="⚔ Side Quest" />
+
+    <item
+        android:id="@+id/menu_favorit"
+        android:icon="@drawable/ic_star"
+        android:title="Tempat Favorit" />
+
+    <item
+        android:id="@+id/menu_riwayat"
+        android:icon="@drawable/ic_history"
+        android:title="Riwayat Perjalanan" />
+
+    <item
+        android:id="@+id/menu_sensor"
+        android:icon="@drawable/ic_explore"
+        android:title="Kompas &amp; Sensor" />
+
+    <item
+        android:id="@+id/menu_gps"
+        android:icon="@drawable/ic_satellite"
+        android:title="Info GPS" />
+
+    <item
+        android:id="@+id/menu_koordinat"
+        android:icon="@drawable/ic_pin_drop"
+        android:title="Pergi ke koordinat / alamat" />
+
+    <item
+        android:id="@+id/menu_poi"
+        android:checkable="true"
+        android:icon="@drawable/ic_place"
+        android:title="Tampilkan tempat (POI)" />
+
+    <item
+        android:id="@+id/menu_jenis_peta"
+        android:icon="@drawable/ic_layers"
+        android:title="Jenis peta">
+        <menu>
+            <group android:checkableBehavior="single">
+                <item android:id="@+id/peta_otomatis" android:title="Otomatis (ikuti tema)" />
+                <item android:id="@+id/peta_normal" android:title="Normal" />
+                <item android:id="@+id/peta_gelap" android:title="Gelap" />
+                <item android:id="@+id/peta_satelit" android:title="Satelit" />
+                <item android:id="@+id/peta_hybrid" android:title="Hybrid" />
+                <item android:id="@+id/peta_terrain" android:title="Terrain" />
+            </group>
+        </menu>
+    </item>
+
+    <item
+        android:id="@+id/menu_pengaturan"
+        android:icon="@drawable/ic_settings"
+        android:title="Pengaturan" />
+</menu>

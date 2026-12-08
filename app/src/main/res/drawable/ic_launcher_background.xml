@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar ikon ARAHIN: malam kota gelap kebiruan + grid neon tipis + garis pindai -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="50"
+                android:gradientRadius="78"
+                android:type="radial">
+                <item android:color="#FF1C1A3C" android:offset="0.0" />
+                <item android:color="#FF0C0B1C" android:offset="0.6" />
+                <item android:color="#FF05050C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- grid neon -->
+    <path
+        android:pathData="M18,0V108M36,0V108M72,0V108M90,0V108M0,18H108M0,36H108M0,72H108M0,90H108"
+        android:strokeWidth="0.4"
+        android:strokeColor="#2200F0FF" />
+    <path
+        android:pathData="M54,0V108M0,54H108"
+        android:strokeWidth="0.4"
+        android:strokeColor="#3300F0FF" />
+
+    <!-- garis pindai horizontal -->
+    <path
+        android:pathData="M0,27H108M0,45H108M0,63H108M0,81H108"
+        android:strokeWidth="0.25"
+        android:strokeColor="#18FF2A6D" />
+
+    <!-- garis diagonal ala HUD di pojok -->
+    <path
+        android:pathData="M0,96L12,108M0,88L20,108M96,0L108,12M88,0L108,20"
+        android:strokeWidth="0.8"
+        android:strokeColor="#33FCEE0A" />
+</vector>

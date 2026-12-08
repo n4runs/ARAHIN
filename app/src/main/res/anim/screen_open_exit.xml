@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar lama bergeser ke kiri sambil memudar. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:fromXDelta="0"
+        android:toXDelta="-12%"
+        android:duration="@integer/screen_anim_duration"
+        android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <alpha
+        android:fromAlpha="1"
+        android:toAlpha="0"
+        android:duration="@integer/screen_anim_fade_out"
+        android:interpolator="@android:interpolator/fast_out_linear_in" />
+</set>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Durasi animasi perpindahan layar (ms). Ubah di sini untuk mempercepat/memperlambat semuanya. -->
+<resources>
+    <integer name="screen_anim_duration">320</integer>
+    <!-- layar lama memudar dulu, lalu layar baru muncul (fade-through) -->
+    <integer name="screen_anim_fade_out">120</integer>
+    <integer name="screen_anim_fade_offset">80</integer>
+    <integer name="screen_anim_fade_in">240</integer>
+</resources>
