@@ -1,0 +1,12 @@
+# Contoh isi local.properties
+# Android Studio membuat local.properties otomatis (berisi sdk.dir). Cukup tambahkan baris di bawah ini.
+# File local.properties TIDAK ikut ke Git, jadi API key tetap rahasia.
+
+# Lokasi Android SDK (biasanya terisi otomatis oleh Android Studio)
+# sdk.dir=C\:\\Users\\NAMA\\AppData\\Local\\Android\\Sdk
+
+# API key Google Gemini, gratis di https://aistudio.google.com/apikey
+GEMINI_API_KEY=
+
+# (opsional) ganti model Gemini utama, default: gemini-flash-latest
+# GEMINI_MODEL=gemini-flash-latest
