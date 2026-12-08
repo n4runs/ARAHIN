@@ -56,18 +56,6 @@ Tema **cyberpunk** gelap dengan aksen neon cyan, magenta, dan kuning, kartu dan 
 
 ---
 
-## Penerapan materi kuliah
-
-| Materi | Penerapan di ARAHIN |
-|---|---|
-| **P02** Layout & Event | LinearLayout (Pengaturan), RelativeLayout (Kompas & Sensor, item riwayat), ConstraintLayout (Detail Tempat, kartu profil quest). Klik lewat `android:onClick` di XML (Pengaturan, Kompas & Sensor) dan `setOnClickListener` |
-| **P03** Intent & Lifecycle | Banyak Activity; intent eksplisit + `putExtra`/`getExtra`; intent implisit `ACTION_DIAL`, `ACTION_SEND`, `ACTION_VIEW` (geo: dan web); sensor didaftarkan di `onResume` dan dilepas di `onPause`; `onNewIntent`, `finish()` |
-| **P04** Penyimpanan Data | `SQLiteOpenHelper` (`DbHelper`: tabel tempat, perjalanan, quest) dengan CRUD lengkap, database ditutup di `onStop`; `SharedPreferences` (`Prefs`) |
-| **P05** ListView & Dialog | ListView + custom `ArrayAdapter` dengan ViewHolder (`TempatAdapter`, `RiwayatAdapter`, `QuestAdapter`); `AlertDialog` + `LayoutInflater` untuk form tambah/edit; hapus, cari, konfirmasi |
-| **P7** Maps | Marker, menu jenis peta (`onCreateOptionsMenu`/PopupMenu), pindah ke lat/lng/zoom (`gotoPeta`), `Geocoder`, `Location.distanceTo` (`hitungJarak`), GPS, rute |
-
----
-
 ## Cara menjalankan
 
 ### Kebutuhan
