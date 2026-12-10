@@ -8,14 +8,15 @@ Dibuat sebagai tugas mata kuliah **Pemrograman Perangkat Bergerak**, dengan mene
 
 <p align="center">
   <img src="docs/screenshots/01-splash.png" width="180" alt="Layar pembuka">
-  <img src="docs/screenshots/02-peta-poi.png" width="180" alt="Peta dan POI">
-  <img src="docs/screenshots/03-rute.png" width="180" alt="Kartu rute">
-  <img src="docs/screenshots/05-side-quest.png" width="180" alt="Side Quest">
+  <img src="docs/screenshots/02-peta.png" width="180" alt="Peta dengan strip status, chip kategori, kolom cari, dan tab bawah">
+  <img src="docs/screenshots/03-cari-kategori.png" width="180" alt="Hasil chip kategori Kafe, diurutkan dari yang terdekat">
+  <img src="docs/screenshots/04-rute.png" width="180" alt="Kartu rute dengan ETA, pilihan moda, MULAI, dan RINGKAS">
 </p>
 <p align="center">
-  <img src="docs/screenshots/04-menu.png" width="180" alt="Menu utama">
-  <img src="docs/screenshots/06-kompas-sensor.png" width="180" alt="Kompas dan sensor">
+  <img src="docs/screenshots/05-side-quest.png" width="180" alt="Tiga side quest racikan AI">
   <img src="docs/screenshots/07-chat-ai.png" width="180" alt="Chat asisten AI">
+  <img src="docs/screenshots/08-peta-alat.png" width="180" alt="Lembar Peta dan alat: jenis peta, POI, dan alat">
+  <img src="docs/screenshots/06-kompas-sensor.png" width="180" alt="Kompas dan sensor">
 </p>
 
 ---
@@ -23,10 +24,12 @@ Dibuat sebagai tugas mata kuliah **Pemrograman Perangkat Bergerak**, dengan mene
 ## Fitur
 
 ### Peta & navigasi
-- Peta **OpenStreetMap** (osmdroid). Pilihan jenis peta: Normal, Gelap, Satelit, Hybrid (satelit + label), dan Terrain (topografi).
+- Peta **OpenStreetMap** (osmdroid). Pilihan jenis peta: Otomatis (ikut tema, jadi gelap), Normal, Gelap, Satelit, Hybrid (satelit + label), dan Terrain (topografi).
+- **Chip kategori** di atas kolom cari (Makan, Kafe, SPBU, ATM, Minimarket, Apotek, Masjid, RS & Klinik, Hotel): sekali tap langsung muncul daftar tempat terdekat beserta jaraknya. Hasil yang jauh (> 50 km) dipisah di bagian **LEBIH JAUH**, dan ada tombol coba lagi kalau jaringan gagal.
 - **Penanda tempat (POI) ala Google Maps**: ikon berwarna per kategori (makan, belanja, kesehatan, bank, ibadah, pendidikan, SPBU, hotel, wisata, taman) beserta namanya. POI disimpan di HP, jadi langsung tampil saat aplikasi dibuka lagi.
 - **Rute** mobil, sepeda, dan jalan kaki (OSRM), lengkap dengan ETA dan jam tiba.
 - **Navigasi belokan demi belokan** dengan petunjuk suara bahasa Indonesia, deteksi keluar jalur, dan hitung ulang rute otomatis.
+- **Lembar Peta & alat** (tombol lapisan di kanan bawah): ganti jenis peta, tampilkan/sembunyikan POI, dan buka alat berikut.
 - **Pergi ke koordinat/alamat**: isi lat/lng/zoom atau cari alamat dengan `Geocoder`, lalu jarak dihitung dengan `Location.distanceTo`.
 - **Panel info GPS**: koordinat, akurasi, kecepatan, ketinggian, dan jumlah satelit (GNSS).
 
@@ -52,7 +55,12 @@ Dibuat sebagai tugas mata kuliah **Pemrograman Perangkat Bergerak**, dengan mene
 - **Pengaturan**: nama, moda default, suara, aksi goyang, dan target langkah.
 
 ### Tampilan
-Tema **cyberpunk** gelap dengan aksen neon cyan, magenta, dan kuning, kartu dan tombol bersudut terpotong, serta huruf monospace untuk judul. Peta tetap memakai warna aslinya supaya mudah dibaca.
+Tema **cyberpunk** gelap dengan aksen neon cyan, magenta, dan kuning, kartu dan tombol bersudut terpotong, serta huruf monospace untuk judul. Tata letaknya memakai **dock bawah** supaya semua kontrol mudah dijangkau jempol:
+
+- **Strip status** di atas: akurasi GPS, nama daerah, dan arah hadap. Tap kompasnya untuk memutar peta mengikuti arah HP, tekan lama untuk membuka layar Kompas & Sensor.
+- **Dock bawah**: chip kategori, kolom "Mau ke mana?" dengan input suara dan tombol pencarian AI, lalu **tab bawah** Peta · Favorit · Riwayat · Quest · Atur.
+- Hasil pencarian dan kartu rute muncul sebagai lembar dari bawah. Kalau layar kecil atau teks diperbesar, isinya bisa digulir sehingga tombol MULAI tidak pernah terdorong keluar layar.
+- Peta otomatis memakai gaya gelap agar menyatu dengan tema; peta terang tetap bisa dipilih ("Normal").
 
 ---
 
@@ -101,7 +109,9 @@ Aplikasi tetap bisa dijalankan: peta, navigasi, POI, sensor, favorit, dan riwaya
 
 ```
 app/src/main/java/com/example/navimaps/
-├── MainActivity.java        Peta, pencarian, rute, navigasi, HUD quest, sensor
+├── MainActivity.java        Peta, pencarian, chip kategori, rute, navigasi, HUD quest, sensor
+├── NavBar.java              Tab bawah (Peta · Favorit · Riwayat · Quest · Atur)
+├── MaxHeightLayout.java     Wadah lembar bawah yang tingginya dibatasi (bisa digulir)
 ├── QuestActivity.java       Hub Side Quest (level, XP, gacha quest, jurnal)
 ├── QuestGenerator.java      Pembuat quest: tempat nyata + cuaca + Gemini
 ├── FavoritActivity.java     Daftar tempat favorit (ListView)
