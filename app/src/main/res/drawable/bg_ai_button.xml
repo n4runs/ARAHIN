@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tombol "Cari dengan AI" di dock: kotak magenta redup bersudut kecil (bukan lingkaran) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="4dp">
+    <ripple android:color="#55FF2A6D">
+        <item>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/cp_secondary_container" />
+                <stroke android:width="1dp" android:color="@color/neon_magenta_dim" />
+                <corners android:radius="4dp" />
+            </shape>
+        </item>
+    </ripple>
+</inset>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sheet "Peta & Alat" dari rail kanan: jenis peta, tampilkan POI, dan alat peta lainnya -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/TextAppearance.NaviMaps.SheetTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:accessibilityHeading="true"
+            android:text="@string/map_sheet_title" />
+
+        <TextView
+            style="@style/TextAppearance.Cyber.Hud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/map_sheet_types"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cgLayer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="8dp"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/swPoi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:text="Tampilkan tempat (POI) di peta"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="15sp" />
+
+        <TextView
+            style="@style/TextAppearance.Cyber.Hud"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="@string/map_sheet_tools"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <TextView
+            android:id="@+id/toolGps"
+            style="@style/Widget.NaviMaps.SheetRow"
+            android:drawableStart="@drawable/ic_satellite"
+            android:text="Info GPS &amp; satelit" />
+
+        <TextView
+            android:id="@+id/toolSensor"
+            style="@style/Widget.NaviMaps.SheetRow"
+            android:drawableStart="@drawable/ic_explore"
+            android:text="Kompas &amp; sensor" />
+
+        <TextView
+            android:id="@+id/toolKoordinat"
+            style="@style/Widget.NaviMaps.SheetRow"
+            android:drawableStart="@drawable/ic_pin_drop"
+            android:text="Pergi ke koordinat / alamat" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

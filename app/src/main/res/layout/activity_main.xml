@@ -1,20 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Layar peta ARAHIN, tata letak "dock bawah":
+      atas  : strip status HUD (GPS, nama area, kompas) + kartu quest / banner navigasi / panel GPS
+      kanan : rail kontrol kecil (jenis peta & alat, lokasi saya)
+      bawah : chip kategori, dock pencarian "Mau ke mana?", tab bawah.
+    Hasil pencarian & kartu rute naik sebagai sheet dari dock. Semua yang sering disentuh ada di
+    jangkauan jempol.
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/cp_bg">
 
     <org.osmdroid.views.MapView
         android:id="@+id/map"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- gradasi agar status bar & dock tetap terbaca di atas peta yang ramai -->
+    <View
+        android:id="@+id/topScrim"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_top_scrim"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:id="@+id/bottomScrim"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_scrim"
+        android:importantForAccessibility="no" />
+
     <FrameLayout
         android:id="@+id/overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- ================= ATAS: pencarian / banner navigasi ================= -->
+        <!-- ================= ATAS ================= -->
         <LinearLayout
             android:id="@+id/topBar"
             android:layout_width="match_parent"
@@ -22,166 +48,96 @@
             android:layout_gravity="top"
             android:orientation="vertical"
             android:paddingHorizontal="12dp"
-            android:paddingTop="8dp">
+            android:paddingTop="6dp">
 
+            <!-- Strip status HUD: ketuk bagian GPS = panel info GPS, ketuk kompas = putar peta -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardSearch"
-                app:strokeColor="@color/neon_cyan"
+                android:id="@+id/cardStrip"
+                style="@style/Widget.Cyber.Card.Hud"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:cardElevation="4dp">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:layout_height="44dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingEnd="2dp">
 
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:id="@+id/btnStripGps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:background="?attr/selectableItemBackground"
+                        android:contentDescription="@string/cd_gps_info"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="4dp">
+                        android:paddingHorizontal="12dp">
 
-                        <!-- Menu utama (PopupMenu dari res/menu/menu_map.xml) -->
-                        <ImageButton
-                            android:id="@+id/btnMenu"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="Menu"
-                            android:src="@drawable/ic_menu"
-                            app:tint="?attr/colorOnSurfaceVariant" />
-
-                        <EditText
-                            android:id="@+id/etSearch"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="2dp"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:hint="@string/search_hint"
-                            android:imeOptions="actionSearch"
-                            android:importantForAutofill="no"
-                            android:inputType="text"
-                            android:singleLine="true"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textColorHint="?attr/colorOnSurfaceVariant"
-                            android:textSize="16sp" />
-
-                        <ImageButton
-                            android:id="@+id/btnClear"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/cd_clear"
-                            android:src="@drawable/ic_close"
-                            android:visibility="gone"
-                            app:tint="?attr/colorOnSurfaceVariant" />
-
-                        <ImageButton
-                            android:id="@+id/btnMic"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/cd_voice"
-                            android:src="@drawable/ic_mic"
-                            app:tint="?attr/colorOnSurfaceVariant" />
-
-                        <ImageButton
-                            android:id="@+id/btnAiSearch"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_marginEnd="2dp"
-                            android:background="@drawable/bg_icon_circle"
-                            android:contentDescription="@string/cd_ai_search"
-                            android:padding="10dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_sparkle"
-                            app:tint="?attr/colorOnSecondaryContainer" />
-                    </LinearLayout>
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/pbSearch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="24dp"
-                        android:layout_marginBottom="6dp"
-                        android:indeterminate="true"
-                        android:visibility="gone"
-                        app:trackCornerRadius="2dp"
-                        app:trackThickness="3dp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardResults"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:cardElevation="4dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <!-- Penjelasan dari AI (hanya untuk pencarian AI) -->
-                    <LinearLayout
-                        android:id="@+id/groupAiReply"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="12dp"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_bubble_ai"
-                        android:orientation="horizontal"
-                        android:padding="12dp"
-                        android:visibility="gone">
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_sparkle"
-                            app:tint="?attr/colorPrimary" />
+                        <View
+                            android:id="@+id/vStripDot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/bg_gps_dot" />
 
                         <TextView
-                            android:id="@+id/tvAiReply"
-                            android:layout_width="0dp"
+                            android:id="@+id/tvStripGps"
+                            style="@style/TextAppearance.Cyber.Hud"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:layout_marginStart="8dp"
+                            android:text="@string/strip_gps_wait"
+                            android:textColor="?attr/colorOnSurface" />
                     </LinearLayout>
 
-                    <ListView
-                        android:id="@+id/lvResults"
-                        android:layout_width="match_parent"
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="18dp"
+                        android:background="@color/cp_outline" />
+
+                    <TextView
+                        android:id="@+id/tvStripPlace"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:clipToPadding="false"
-                        android:divider="@null"
-                        android:paddingVertical="6dp" />
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/strip_place_wait"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvStripHeading"
+                        style="@style/TextAppearance.Cyber.Hud"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:textColor="@color/neon_cyan" />
+
+                    <ImageButton
+                        android:id="@+id/btnCompass"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_compass"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_compass_mini" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- HUD side quest aktif: checklist syarat yang dicek sensor -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardQuest"
-                app:strokeColor="@color/neon_yellow"
+                style="@style/Widget.Cyber.Card.Hud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
                 android:clickable="true"
                 android:focusable="true"
                 android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:cardElevation="4dp">
+                app:strokeColor="@color/neon_yellow">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -197,31 +153,27 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            style="@style/TextAppearance.Cyber.Hud"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="⚔ SIDE QUEST"
-                            android:textColor="@color/neon_yellow"
-                            android:fontFamily="monospace"
-                            android:letterSpacing="0.12"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:text="@string/quest_label"
+                            android:textColor="@color/neon_yellow" />
 
                         <TextView
                             android:id="@+id/tvQuestXp"
+                            style="@style/TextAppearance.Cyber.Hud"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:gravity="end"
-                            android:textColor="?attr/colorPrimary"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textColor="?attr/colorPrimary" />
                     </LinearLayout>
 
                     <TextView
                         android:id="@+id/tvQuestJudul"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="4dp"
                         android:ellipsize="end"
                         android:maxLines="2"
                         android:textColor="?attr/colorOnSurface"
@@ -263,23 +215,26 @@
                         android:id="@+id/pbQuest"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         android:max="100"
-                        app:trackCornerRadius="3dp"
-                        app:trackThickness="5dp" />
+                        app:indicatorColor="@color/neon_yellow"
+                        app:trackColor="#33FCEE0A"
+                        app:trackCornerRadius="0dp"
+                        app:trackThickness="4dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Banner petunjuk belokan (saat navigasi) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBanner"
-                app:strokeColor="@color/neon_magenta"
-                app:strokeWidth="2dp"
+                style="@style/Widget.Cyber.Card.Hud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
                 app:cardBackgroundColor="@color/nav_banner"
-                app:cardElevation="6dp">
+                app:cardElevation="6dp"
+                app:strokeColor="@color/neon_magenta"
+                app:strokeWidth="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -295,7 +250,7 @@
                         android:layout_height="52dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_arrow_up"
-                        app:tint="@color/white" />
+                        app:tint="@color/neon_yellow" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -306,10 +261,10 @@
 
                         <TextView
                             android:id="@+id/tvStepDist"
-                            android:fontFamily="monospace"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/white"
+                            android:fontFamily="monospace"
+                            android:textColor="@color/neon_yellow"
                             android:textSize="28sp"
                             android:textStyle="bold" />
 
@@ -328,12 +283,11 @@
             <!-- Panel info GPS -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardGps"
+                style="@style/Widget.Cyber.Card.Hud"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                app:cardElevation="4dp">
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -383,7 +337,7 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- ================= BAWAH: tombol peta + kartu rute ================= -->
+        <!-- ================= BAWAH ================= -->
         <LinearLayout
             android:id="@+id/bottomBar"
             android:layout_width="match_parent"
@@ -391,16 +345,20 @@
             android:layout_gravity="bottom"
             android:orientation="vertical">
 
+            <!-- info kecil di kiri, rail kontrol di kanan -->
             <LinearLayout
+                android:id="@+id/rowFloat"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
                 android:gravity="bottom"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp">
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:orientation="vertical">
 
                     <!-- Muncul hanya saat POI area ini sedang diunduh dan belum ada yang tersimpan -->
@@ -409,13 +367,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="6dp"
+                        android:accessibilityLiveRegion="polite"
                         android:background="@drawable/bg_hud_chip"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="5dp"
-                        android:visibility="gone"
-                        android:accessibilityLiveRegion="polite">
+                        android:visibility="gone">
 
                         <com.google.android.material.progressindicator.CircularProgressIndicator
                             android:layout_width="wrap_content"
@@ -438,89 +396,189 @@
                         android:id="@+id/tvAttribution"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="4dp"
                         android:background="@drawable/bg_attribution"
                         android:paddingHorizontal="6dp"
                         android:paddingVertical="2dp"
                         android:textAppearance="@style/TextAppearance.NaviMaps.Attribution" />
                 </LinearLayout>
 
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <LinearLayout
+                <!-- Rail kontrol peta -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/rail"
+                    style="@style/Widget.Cyber.Card.Hud"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
+                    android:layout_marginStart="12dp">
 
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/fabChat"
-                        style="@style/Widget.Material3.FloatingActionButton.Small.Primary"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:contentDescription="@string/cd_ai_chat"
-                        app:srcCompat="@drawable/ic_sparkle" />
+                        android:orientation="vertical">
 
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/fabQuest"
-                        style="@style/Widget.Material3.FloatingActionButton.Small.Tertiary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:contentDescription="Side Quest"
-                        app:srcCompat="@drawable/ic_quest" />
+                        <ImageButton
+                            android:id="@+id/btnLayers"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:contentDescription="@string/cd_layers"
+                            android:padding="12dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_layers"
+                            app:tint="?attr/colorOnSurface" />
 
-                    <!-- Kompas (sensor magnetometer + akselerometer): ikon berputar sesuai arah HP -->
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/fabCompass"
-                        style="@style/Widget.Material3.FloatingActionButton.Small.Surface"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:contentDescription="Kompas"
-                        app:srcCompat="@drawable/ic_compass_mini" />
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginHorizontal="10dp"
+                            android:background="@color/cp_outline" />
 
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/fabLayers"
-                        style="@style/Widget.Material3.FloatingActionButton.Small.Surface"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="@string/cd_layers"
-                        app:srcCompat="@drawable/ic_layers" />
-
-                    <com.google.android.material.floatingactionbutton.FloatingActionButton
-                        android:id="@+id/fabLoc"
-                        style="@style/Widget.Material3.FloatingActionButton.Surface"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginBottom="6dp"
-                        android:contentDescription="@string/cd_my_location"
-                        app:srcCompat="@drawable/ic_my_location"
-                        app:tint="?attr/colorPrimary" />
-                </LinearLayout>
+                        <ImageButton
+                            android:id="@+id/btnMyLoc"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackground"
+                            android:contentDescription="@string/cd_my_location"
+                            android:padding="12dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_my_location"
+                            app:tint="@color/neon_cyan" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- ===== Sheet hasil pencarian ===== -->
             <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardRoute"
-                app:strokeColor="@color/neon_cyan"
+                android:id="@+id/cardResults"
+                style="@style/Widget.Cyber.Card.Sheet"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="12dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-                app:cardElevation="8dp">
+                android:layout_marginHorizontal="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="4dp">
+
+                        <TextView
+                            android:id="@+id/tvResultsTitle"
+                            style="@style/TextAppearance.Cyber.Hud"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:textColor="@color/neon_cyan" />
+
+                        <ImageButton
+                            android:id="@+id/btnCloseResults"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_close_results"
+                            android:padding="14dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_close"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <!-- Penjelasan dari AI (hanya untuk pencarian AI) -->
+                    <LinearLayout
+                        android:id="@+id/groupAiReply"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_marginBottom="4dp"
+                        android:background="@drawable/bg_bubble_ai"
+                        android:orientation="horizontal"
+                        android:padding="12dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_sparkle"
+                            app:tint="@color/neon_magenta" />
+
+                        <TextView
+                            android:id="@+id/tvAiReply"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <com.example.navimaps.MaxHeightLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:maxHeightFraction="0.42">
+
+                        <ListView
+                            android:id="@+id/lvResults"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clipToPadding="false"
+                            android:divider="@null"
+                            android:paddingBottom="6dp" />
+                    </com.example.navimaps.MaxHeightLayout>
+
+                    <!-- Kosong / gagal (mis. offline): pesan + tombol coba lagi, tidak hilang sendiri -->
+                    <LinearLayout
+                        android:id="@+id/groupResultsMsg"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingBottom="16dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvResultsMsg"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:lineSpacingExtra="2dp"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRetry"
+                            style="@style/Widget.Cyber.Button.Outlined"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/retry" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== Sheet rute ===== -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardRoute"
+                style="@style/Widget.Cyber.Card.Sheet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:paddingHorizontal="20dp"
-                    android:paddingVertical="18dp">
+                    android:paddingHorizontal="18dp"
+                    android:paddingVertical="16dp">
 
                     <!-- Pratinjau rute -->
                     <LinearLayout
@@ -529,126 +587,153 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <LinearLayout
+                        <!-- isi bisa digulir; tombol MULAI di bawahnya selalu terlihat -->
+                        <com.example.navimaps.MaxHeightLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                            app:maxHeightFraction="0.34">
 
-                            <LinearLayout
-                                android:layout_width="0dp"
+                            <androidx.core.widget.NestedScrollView
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
+                                android:fadeScrollbars="false"
+                                android:scrollbarStyle="outsideOverlay">
 
-                                <TextView
-                                    android:id="@+id/tvDestName"
+                                <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:ellipsize="end"
-                                    android:maxLines="2"
-                                    android:textColor="?attr/colorOnSurface"
-                                    android:textSize="20sp"
-                                    android:textStyle="bold" />
+                                    android:orientation="vertical">
 
-                                <TextView
-                                    android:id="@+id/tvDestAddr"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="2"
-                                    android:textColor="?attr/colorOnSurfaceVariant"
-                                    android:textSize="14sp" />
-                            </LinearLayout>
+                                    <TextView
+                                        style="@style/TextAppearance.Cyber.Hud"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/route_label"
+                                        android:textColor="@color/neon_magenta" />
 
-                            <ImageButton
-                                android:id="@+id/btnSaveDest"
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:layout_marginStart="8dp"
-                                android:background="@drawable/bg_icon_circle"
-                                android:contentDescription="Simpan ke favorit"
-                                android:padding="8dp"
-                                android:scaleType="fitCenter"
-                                android:src="@drawable/ic_star_border"
-                                app:tint="?attr/colorOnSecondaryContainer" />
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="4dp"
+                                        android:orientation="horizontal">
 
-                            <ImageButton
-                                android:id="@+id/btnCloseRoute"
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:layout_marginStart="8dp"
-                                android:background="@drawable/bg_icon_circle"
-                                android:contentDescription="@string/cd_close_route"
-                                android:padding="8dp"
-                                android:scaleType="fitCenter"
-                                android:src="@drawable/ic_close"
-                                app:tint="?attr/colorOnSecondaryContainer" />
-                        </LinearLayout>
+                                        <LinearLayout
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_weight="1"
+                                            android:orientation="vertical">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:baselineAligned="true"
-                            android:orientation="horizontal">
+                                            <TextView
+                                                android:id="@+id/tvDestName"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:ellipsize="end"
+                                                android:maxLines="2"
+                                                android:textColor="?attr/colorOnSurface"
+                                                android:textSize="20sp"
+                                                android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/tvEta"
-                                android:fontFamily="monospace"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:textColor="@color/nav_eta"
-                                android:textSize="24sp"
-                                android:textStyle="bold" />
+                                            <TextView
+                                                android:id="@+id/tvDestAddr"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="2dp"
+                                                android:ellipsize="end"
+                                                android:maxLines="2"
+                                                android:textColor="?attr/colorOnSurfaceVariant"
+                                                android:textSize="14sp" />
+                                        </LinearLayout>
 
-                            <TextView
-                                android:id="@+id/tvDist"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:layout_weight="1"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="15sp" />
-                        </LinearLayout>
+                                        <ImageButton
+                                            android:id="@+id/btnSaveDest"
+                                            android:layout_width="48dp"
+                                            android:layout_height="48dp"
+                                            android:layout_marginStart="4dp"
+                                            android:background="?attr/selectableItemBackgroundBorderless"
+                                            android:contentDescription="@string/cd_save_fav"
+                                            android:padding="12dp"
+                                            android:scaleType="fitCenter"
+                                            android:src="@drawable/ic_star_border"
+                                            app:tint="@color/neon_yellow" />
 
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/pbRoute"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:indeterminate="true"
-                            android:visibility="gone"
-                            app:trackCornerRadius="2dp"
-                            app:trackThickness="3dp" />
+                                        <ImageButton
+                                            android:id="@+id/btnCloseRoute"
+                                            android:layout_width="48dp"
+                                            android:layout_height="48dp"
+                                            android:background="?attr/selectableItemBackgroundBorderless"
+                                            android:contentDescription="@string/cd_close_route"
+                                            android:padding="12dp"
+                                            android:scaleType="fitCenter"
+                                            android:src="@drawable/ic_close"
+                                            app:tint="?attr/colorOnSurfaceVariant" />
+                                    </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/tgMode"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            app:checkedButton="@id/btnCar"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
+                                    <LinearLayout
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="12dp"
+                                        android:baselineAligned="true"
+                                        android:orientation="horizontal">
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnCar"
-                                style="@style/Widget.NaviMaps.ModeButton"
-                                android:text="@string/mode_car"
-                                app:icon="@drawable/ic_car" />
+                                        <TextView
+                                            android:id="@+id/tvEta"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="monospace"
+                                            android:textColor="@color/nav_eta"
+                                            android:textSize="26sp"
+                                            android:textStyle="bold" />
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnBike"
-                                style="@style/Widget.NaviMaps.ModeButton"
-                                android:text="@string/mode_bike"
-                                app:icon="@drawable/ic_bike" />
+                                        <TextView
+                                            android:id="@+id/tvDist"
+                                            android:layout_width="0dp"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="10dp"
+                                            android:layout_weight="1"
+                                            android:textColor="?attr/colorOnSurfaceVariant"
+                                            android:textSize="15sp" />
+                                    </LinearLayout>
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnFoot"
-                                style="@style/Widget.NaviMaps.ModeButton"
-                                android:text="@string/mode_foot"
-                                app:icon="@drawable/ic_walk" />
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
+                                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                                        android:id="@+id/pbRoute"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp"
+                                        android:indeterminate="true"
+                                        android:visibility="gone"
+                                        app:trackCornerRadius="0dp"
+                                        app:trackThickness="3dp" />
+
+                                    <com.google.android.material.button.MaterialButtonToggleGroup
+                                        android:id="@+id/tgMode"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="14dp"
+                                        app:checkedButton="@id/btnCar"
+                                        app:selectionRequired="true"
+                                        app:singleSelection="true">
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnCar"
+                                            style="@style/Widget.NaviMaps.ModeButton"
+                                            android:text="@string/mode_car"
+                                            app:icon="@drawable/ic_car" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnBike"
+                                            style="@style/Widget.NaviMaps.ModeButton"
+                                            android:text="@string/mode_bike"
+                                            app:icon="@drawable/ic_bike" />
+
+                                        <com.google.android.material.button.MaterialButton
+                                            android:id="@+id/btnFoot"
+                                            style="@style/Widget.NaviMaps.ModeButton"
+                                            android:text="@string/mode_foot"
+                                            app:icon="@drawable/ic_walk" />
+                                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                                </LinearLayout>
+                            </androidx.core.widget.NestedScrollView>
+                        </com.example.navimaps.MaxHeightLayout>
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -663,6 +748,8 @@
                                 android:layout_weight="1"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
+                                android:maxLines="1"
+                                android:paddingHorizontal="12dp"
                                 android:text="@string/start"
                                 android:textSize="16sp"
                                 app:icon="@drawable/ic_navigation"
@@ -674,10 +761,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="56dp"
                                 android:layout_marginStart="8dp"
+                                android:contentDescription="@string/cd_ai_summary"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
+                                android:maxLines="1"
+                                android:paddingHorizontal="14dp"
                                 android:text="@string/ai_summary"
-                                app:icon="@drawable/ic_sparkle"
+                                app:icon="@drawable/ic_summary"
                                 app:iconGravity="textStart" />
                         </LinearLayout>
                     </LinearLayout>
@@ -699,9 +789,9 @@
 
                             <TextView
                                 android:id="@+id/tvRemainTime"
-                                android:fontFamily="monospace"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
                                 android:textColor="@color/nav_eta"
                                 android:textSize="24sp"
                                 android:textStyle="bold" />
@@ -729,12 +819,142 @@
                             android:layout_height="56dp"
                             android:layout_marginStart="8dp"
                             android:backgroundTint="@color/nav_stop"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
                             android:text="@string/stop"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- ===== Chip kategori: sekali ketuk = cari jenis tempat itu di sekitar ===== -->
+            <HorizontalScrollView
+                android:id="@+id/scrollChips"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingHorizontal="12dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipsKategori"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="8dp"
+                    app:singleLine="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAi"
+                        style="@style/Widget.Cyber.Chip.Ai"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/chip_ai" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <!-- ===== Dock pencarian ===== -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardDock"
+                style="@style/Widget.Cyber.Card.Dock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="4dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_search"
+                            app:tint="@color/neon_cyan" />
+
+                        <EditText
+                            android:id="@+id/etSearch"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:ellipsize="end"
+                            android:hint="@string/search_hint"
+                            android:imeOptions="actionSearch"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
+                            android:singleLine="true"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textColorHint="?attr/colorOnSurfaceVariant"
+                            android:textSize="16sp" />
+
+                        <ImageButton
+                            android:id="@+id/btnClear"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_clear"
+                            android:padding="13dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_close"
+                            android:visibility="gone"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <ImageButton
+                            android:id="@+id/btnMic"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_voice"
+                            android:padding="12dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_mic"
+                            app:tint="?attr/colorOnSurfaceVariant" />
+
+                        <ImageButton
+                            android:id="@+id/btnAiSearch"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/bg_ai_button"
+                            android:contentDescription="@string/cd_ai_search"
+                            android:padding="12dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_sparkle"
+                            app:tint="@color/neon_magenta" />
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/pbSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/neon_cyan"
+                        app:trackColor="@android:color/transparent"
+                        app:trackCornerRadius="0dp"
+                        app:trackThickness="2dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- tinggi = gesture bar, hanya saat tab bawah disembunyikan (rute / navigasi) -->
+            <View
+                android:id="@+id/navSpacer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp" />
+
+            <include layout="@layout/view_bottom_nav" />
         </LinearLayout>
     </FrameLayout>
 

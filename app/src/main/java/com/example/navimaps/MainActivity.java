@@ -49,7 +49,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.json.JSONArray;
@@ -206,6 +205,8 @@ public class MainActivity extends AppCompatActivity {
     private static class Place {
         String name, address;
         GeoPoint pt;
+        /** Kategori ikon (sama dengan penanda POI di peta), mis. "ibadah", "kafe". */
+        String kategori = "umum";
         /** Kota/kabupaten/provinsi (bukan gunung, desa, jalan, atau gedung). */
         boolean wilayah;
         /** Seberapa terkenal menurut Nominatim (0..1). */
@@ -219,8 +220,15 @@ public class MainActivity extends AppCompatActivity {
     private Marker destMarker;
     private Polyline routeLine, routeCasing;
 
-    private View cardSearch, cardResults, cardBanner, cardRoute, groupPreview, groupActive, groupAiReply;
-    private TextView tvAiReply;
+    private View cardDock, cardResults, cardBanner, cardRoute, groupPreview, groupActive, groupAiReply;
+    private View cardStrip, rail, rowFloat, scrollChips, bottomNav, navSpacer, bottomScrim, vStripDot;
+    private View groupResultsMsg, lvResultsBox;
+    private TextView tvAiReply, tvResultsTitle, tvResultsMsg, tvStripGps, tvStripPlace, tvStripHeading;
+    private MaterialButton btnRetry;
+    private Runnable retryAction;           // aksi "Coba lagi" di sheet hasil (pencarian yang gagal)
+    private int navInset;                   // tinggi gesture bar / tombol navigasi sistem
+    private boolean imeVisible;
+    private String myArea;                  // nama area singkat untuk strip status, mis. "Genteng, Surabaya"
     private GpsPanel gpsPanel;
     private AiChatSheet chatSheet;
     private EditText etSearch;
@@ -260,7 +268,7 @@ public class MainActivity extends AppCompatActivity {
 
     // 3 sensor perangkat
     private SensorHub hub;
-    private FloatingActionButton fabCompass;
+    private ImageButton btnCompass;
     private boolean compassMode;            // peta diputar mengikuti arah HP
     private long lastCompassUi;
 
@@ -270,7 +278,7 @@ public class MainActivity extends AppCompatActivity {
     private int tripStepsBase;
 
     private org.osmdroid.views.overlay.TilesOverlay labelsOverlay; // lapisan label untuk "Hybrid"
-    private PoiLayer poiLayer;               // penanda tempat (POI) ala Google Maps
+    private PoiLayer poiLayer;               // penanda tempat (POI)
     private SplashView splash;               // layar pembuka; null setelah mulai meleleh
     private boolean splashGpsDone, splashTilesOk;
     private long splashStart;
@@ -321,6 +329,7 @@ public class MainActivity extends AppCompatActivity {
         layer = prefs.getInt(Prefs.LAYER, LAYER_AUTO);
         muted = prefs.getBoolean(Prefs.MUTED, false);
         profile = prefs.getString(Prefs.MODA_DEFAULT, "routed-car");
+        if (savedInstanceState != null) profile = savedInstanceState.getString(STATE_MODA, profile);
         db = new DbHelper(this);
         hub = new SensorHub(this);
 
@@ -337,6 +346,40 @@ public class MainActivity extends AppCompatActivity {
         if (splash == null) ensurePermission();
         else if (hasLocationPermission()) enableLocation();
         handleNavIntent(getIntent());
+        if (savedInstanceState != null && destination == null) restoreDestination(savedInstanceState);
+    }
+
+    // ---------------------------------------------------------------- simpan/pulihkan tujuan
+
+    private static final String STATE_LAT = "tujuan_lat", STATE_LON = "tujuan_lon", STATE_NAMA = "tujuan_nama",
+            STATE_ALAMAT = "tujuan_alamat", STATE_KAT = "tujuan_kategori", STATE_MODA = "moda";
+
+    /**
+     * Tujuan yang sedang dipilih ikut disimpan, jadi tidak hilang saat Activity dibuat ulang
+     * (ukuran teks / mode gelap diganti, layar terpisah, atau proses dimatikan sistem di latar belakang).
+     * Rute dihitung ulang saat dipulihkan; navigasi aktif kembali ke pratinjau rute.
+     */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString(STATE_MODA, profile);
+        if (destination == null || currentPlace == null) return;
+        out.putDouble(STATE_LAT, destination.getLatitude());
+        out.putDouble(STATE_LON, destination.getLongitude());
+        out.putString(STATE_NAMA, currentPlace.name);
+        out.putString(STATE_ALAMAT, currentPlace.address);
+        out.putString(STATE_KAT, currentPlace.kategori);
+    }
+
+    private void restoreDestination(Bundle in) {
+        if (!in.containsKey(STATE_LAT)) return;
+        Place p = new Place();
+        p.pt = new GeoPoint(in.getDouble(STATE_LAT), in.getDouble(STATE_LON));
+        p.name = in.getString(STATE_NAMA, "Tujuan");
+        p.address = in.getString(STATE_ALAMAT, "");
+        p.kategori = in.getString(STATE_KAT, "umum");
+        etSearch.setText(p.name);
+        setDestination(p);
     }
 
     /** Dipanggil saat Activity lain membuka peta lagi dengan FLAG_ACTIVITY_SINGLE_TOP (P03). */
@@ -368,7 +411,22 @@ public class MainActivity extends AppCompatActivity {
 
     private void bindViews() {
         map = findViewById(R.id.map);
-        cardSearch = findViewById(R.id.cardSearch);
+        cardDock = findViewById(R.id.cardDock);
+        cardStrip = findViewById(R.id.cardStrip);
+        rail = findViewById(R.id.rail);
+        rowFloat = findViewById(R.id.rowFloat);
+        scrollChips = findViewById(R.id.scrollChips);
+        bottomNav = findViewById(R.id.bottomNav);
+        navSpacer = findViewById(R.id.navSpacer);
+        bottomScrim = findViewById(R.id.bottomScrim);
+        vStripDot = findViewById(R.id.vStripDot);
+        tvStripGps = findViewById(R.id.tvStripGps);
+        tvStripPlace = findViewById(R.id.tvStripPlace);
+        tvStripHeading = findViewById(R.id.tvStripHeading);
+        tvResultsTitle = findViewById(R.id.tvResultsTitle);
+        tvResultsMsg = findViewById(R.id.tvResultsMsg);
+        groupResultsMsg = findViewById(R.id.groupResultsMsg);
+        btnRetry = findViewById(R.id.btnRetry);
         cardResults = findViewById(R.id.cardResults);
         cardBanner = findViewById(R.id.cardBanner);
         cardRoute = findViewById(R.id.cardRoute);
@@ -377,6 +435,7 @@ public class MainActivity extends AppCompatActivity {
         etSearch = findViewById(R.id.etSearch);
         btnClear = findViewById(R.id.btnClear);
         lvResults = findViewById(R.id.lvResults);
+        lvResultsBox = (View) lvResults.getParent();
         pbSearch = findViewById(R.id.pbSearch);
         pbRoute = findViewById(R.id.pbRoute);
         ivManeuver = findViewById(R.id.ivManeuver);
@@ -486,14 +545,44 @@ public class MainActivity extends AppCompatActivity {
         }), 50);
     }
 
+    /**
+     * Inset sistem: bagian atas menghindari status bar; bagian bawah diatur sendiri karena tab bawah
+     * menempel di dasar layar (latarnya sampai ke gesture bar). Saat keyboard muncul, dock naik tepat
+     * di atas keyboard dan tab bawah disembunyikan.
+     */
     private void setupInsets() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.overlay), (v, insets) -> {
+        View overlay = findViewById(R.id.overlay);
+        ViewCompat.setOnApplyWindowInsetsListener(overlay, (v, insets) -> {
             Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars()
                     | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(b.left, b.top, b.right, Math.max(b.bottom, ime.bottom));
+            boolean imeNow = insets.isVisible(WindowInsetsCompat.Type.ime()) && ime.bottom > b.bottom;
+            navInset = b.bottom;
+            v.setPadding(b.left, b.top, b.right, imeNow ? ime.bottom : 0);
+            View scrim = findViewById(R.id.topScrim);
+            ViewGroup.LayoutParams lp = scrim.getLayoutParams();
+            if (lp.height != b.top + dp(64)) {
+                lp.height = b.top + dp(64);
+                scrim.setLayoutParams(lp);
+            }
+            if (imeNow != imeVisible) {
+                imeVisible = imeNow;
+                v.post(this::renderState);
+            } else {
+                updateNavSpacer();
+            }
             return insets;
         });
+    }
+
+    /** Ruang kosong setinggi gesture bar, hanya saat tab bawah tidak terlihat (rute / navigasi). */
+    private void updateNavSpacer() {
+        int h = bottomNav.getVisibility() == View.VISIBLE || imeVisible ? 0 : navInset;
+        ViewGroup.LayoutParams lp = navSpacer.getLayoutParams();
+        if (lp.height != h) {
+            lp.height = h;
+            navSpacer.setLayoutParams(lp);
+        }
     }
 
     private void setupMap() {
@@ -610,8 +699,7 @@ public class MainActivity extends AppCompatActivity {
             if (imm != null) imm.showSoftInput(etSearch, InputMethodManager.SHOW_IMPLICIT);
         });
 
-        FloatingActionButton fabLoc = findViewById(R.id.fabLoc);
-        fabLoc.setOnClickListener(v -> {
+        findViewById(R.id.btnMyLoc).setOnClickListener(v -> {
             if (myLoc == null) {
                 ensurePermission();
                 return;
@@ -629,16 +717,31 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        FloatingActionButton fabLayers = findViewById(R.id.fabLayers);
-        fabLayers.setOnClickListener(v -> showLayerPicker());
+        findViewById(R.id.btnLayers).setOnClickListener(v -> showMapSheet());
+        findViewById(R.id.btnStripGps).setOnClickListener(v -> {
+            if (myLoc == null) ensurePermission();
+            gpsPanel.toggle();
+        });
 
-        // GPS & AI
-        findViewById(R.id.fabQuest).setOnClickListener(v -> openScreen(QuestActivity.class, false));
+        // Tab bawah: tab lain dibuka di atas peta (posisi GPS dititipkan lewat extra)
+        NavBar.setup(this, NavBar.PETA, tab -> {
+            openScreen(NavBar.screen(tab), false);
+            overridePendingTransition(R.anim.tab_in, R.anim.tab_out);
+        });
+
+        // Sheet hasil pencarian
+        findViewById(R.id.btnCloseResults).setOnClickListener(v -> hideResults());
+        btnRetry.setOnClickListener(v -> {
+            if (retryAction != null) retryAction.run();
+        });
+
+        // Chip: Tanya AI (asisten chat) + kategori tempat di sekitar
         findViewById(R.id.cardQuest).setOnClickListener(v -> onQuestCardClick());
-        findViewById(R.id.fabChat).setOnClickListener(v -> {
+        findViewById(R.id.chipAi).setOnClickListener(v -> {
             refreshMyAddress();
             chatSheet.show();
         });
+        setupCategoryChips();
         findViewById(R.id.btnAiSearch).setOnClickListener(v -> {
             String q = etSearch.getText().toString().trim();
             if (q.isEmpty()) toast("Ketik atau ucapkan apa yang kamu cari, mis. \"kopi enak dekat sini\"");
@@ -662,7 +765,6 @@ public class MainActivity extends AppCompatActivity {
         });
         updateMuteIcon();
 
-        findViewById(R.id.btnMenu).setOnClickListener(this::showMainMenu);
         findViewById(R.id.btnSaveDest).setOnClickListener(v -> saveDestinationAsFavorite());
 
         MaterialButtonToggleGroup tgMode = findViewById(R.id.tgMode);
@@ -705,12 +807,15 @@ public class MainActivity extends AppCompatActivity {
         updateMuteIcon();
         if (!prefs.getBoolean(Prefs.KOMPAS_PUTAR_PETA, true) && compassMode) setCompassMode(false);
         hub.start(); // daftarkan sensor saat layar aktif
+        ui.removeCallbacks(stripTick);
+        ui.post(stripTick);
         loadQuest(false); // quest mungkin diubah/dilewati di layar Side Quest
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        ui.removeCallbacks(stripTick);
         saveQuestProgress();
         IGeoPoint c = map.getMapCenter();
         prefs.edit().putFloat(Prefs.PETA_LAT, (float) c.getLatitude())
@@ -750,29 +855,82 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------------------------------------------------------------- tampilan
 
-    /** Atur kartu mana yang terlihat sesuai mode: jelajah, pratinjau rute, atau navigasi. */
+    /**
+     * Atur apa yang terlihat sesuai mode:
+     *  - jelajah  : strip status, rail, chip kategori, dock, tab bawah
+     *  - hasil    : sheet hasil di atas dock (rail, chip & tab disembunyikan agar daftar tidak tertutup)
+     *  - rute     : sheet rute menggantikan dock (rail disembunyikan; tombol MULAI selalu terlihat)
+     *  - navigasi : banner belokan di atas, kartu navigasi di bawah, rail untuk kembali ke posisi
+     */
     private void renderState() {
-        boolean hasDest = destination != null;
-        cardSearch.setVisibility(navigating ? View.GONE : View.VISIBLE);
-        if (navigating) cardResults.setVisibility(View.GONE);
+        boolean hasDest = destination != null || navigating;
+        boolean results = !hasDest && cardResults.getVisibility() == View.VISIBLE;
+        boolean explore = !hasDest && !results;
+
+        cardStrip.setVisibility(navigating ? View.GONE : View.VISIBLE);
         cardBanner.setVisibility(navigating ? View.VISIBLE : View.GONE);
-        cardRoute.setVisibility(hasDest || navigating ? View.VISIBLE : View.GONE);
+        if (hasDest) cardResults.setVisibility(View.GONE);
+
+        cardDock.setVisibility(hasDest ? View.GONE : View.VISIBLE);
+        scrollChips.setVisibility(explore ? View.VISIBLE : View.GONE);
+        rail.setVisibility(explore || navigating ? View.VISIBLE : View.GONE);
+        rowFloat.setVisibility(results ? View.GONE : View.VISIBLE);
+        bottomNav.setVisibility(explore && !imeVisible ? View.VISIBLE : View.GONE);
+        bottomScrim.setVisibility(explore || results ? View.VISIBLE : View.GONE);
+
+        cardRoute.setVisibility(hasDest ? View.VISIBLE : View.GONE);
         groupPreview.setVisibility(navigating ? View.GONE : View.VISIBLE);
         groupActive.setVisibility(navigating ? View.VISIBLE : View.GONE);
+        updateNavSpacer();
     }
 
     private void updateMuteIcon() {
         btnMute.setIconResource(muted ? R.drawable.ic_volume_off : R.drawable.ic_volume_up);
     }
 
-    private void showLayerPicker() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Jenis peta")
-                .setSingleChoiceItems(LAYER_NAMES, layer, (d, which) -> {
-                    setLayer(which);
-                    d.dismiss();
-                })
-                .show();
+    /** Sheet "Peta & Alat" dari rail kanan: jenis peta, POI, dan alat (GPS, kompas, koordinat). */
+    private void showMapSheet() {
+        com.google.android.material.bottomsheet.BottomSheetDialog d =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+        View v = getLayoutInflater().inflate(R.layout.sheet_map, null);
+        com.google.android.material.chip.ChipGroup cg = v.findViewById(R.id.cgLayer);
+        String[] names = {"Otomatis", "Normal", "Gelap", "Satelit", "Hybrid", "Terrain"};
+        for (int i = 0; i < names.length; i++) {
+            com.google.android.material.chip.Chip c = (com.google.android.material.chip.Chip)
+                    getLayoutInflater().inflate(R.layout.item_chip_choice, cg, false);
+            c.setId(View.generateViewId());
+            c.setText(names[i]);
+            c.setCheckable(true);
+            c.setChecked(i == layer);
+            final int l = i;
+            c.setOnClickListener(x -> {
+                if (layer != l) setLayer(l);
+            });
+            cg.addView(c);
+        }
+        com.google.android.material.materialswitch.MaterialSwitch sw = v.findViewById(R.id.swPoi);
+        sw.setChecked(poiLayer.isEnabled());
+        sw.setOnCheckedChangeListener((b, on) -> {
+            poiLayer.setEnabled(on);
+            prefs.edit().putBoolean(Prefs.POI, on).apply();
+        });
+        v.findViewById(R.id.toolGps).setOnClickListener(x -> {
+            d.dismiss();
+            if (myLoc == null) ensurePermission();
+            gpsPanel.toggle();
+        });
+        v.findViewById(R.id.toolSensor).setOnClickListener(x -> {
+            d.dismiss();
+            openScreen(SensorActivity.class, true);
+        });
+        v.findViewById(R.id.toolKoordinat).setOnClickListener(x -> {
+            d.dismiss();
+            showKoordinatDialog();
+        });
+        d.setContentView(v);
+        d.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        d.getBehavior().setSkipCollapsed(true);
+        d.show();
     }
 
     private void setLayer(int l) {
@@ -789,12 +947,13 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyLayer() {
         boolean sat = layer == LAYER_SAT || layer == LAYER_HYBRID;
-        boolean dark = !sat && (layer == LAYER_DARK || (layer == LAYER_AUTO && isNightMode()));
+        // tema ARAHIN selalu gelap, jadi "Otomatis" = peta gelap (peta terang tetap bisa dipilih: "Normal")
+        boolean dark = !sat && (layer == LAYER_DARK || layer == LAYER_AUTO);
         OnlineTileSourceBase src = sat ? TILE_SAT : layer == LAYER_TERRAIN ? TILE_TOPO : TILE_LIGHT;
         if (map.getTileProvider().getTileSource() != src) map.setTileSource(src);
         map.getOverlayManager().getTilesOverlay().setColorFilter(dark ? darkFilter() : null);
-        map.getOverlayManager().getTilesOverlay().setLoadingBackgroundColor(dark ? 0xFF1F2124 : 0xFFF2EFE9);
-        map.getOverlayManager().getTilesOverlay().setLoadingLineColor(dark ? 0xFF1F2124 : 0xFFF2EFE9);
+        map.getOverlayManager().getTilesOverlay().setLoadingBackgroundColor(dark ? 0xFF0B0B14 : 0xFFF2EFE9);
+        map.getOverlayManager().getTilesOverlay().setLoadingLineColor(dark ? 0xFF121222 : 0xFFF2EFE9);
         tvAttribution.setText(src.getCopyrightNotice());
 
         // Hybrid = satelit + lapisan label transparan
@@ -818,8 +977,32 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void hideResults() {
+        if (cardResults.getVisibility() == View.GONE) return;
+        searchToken++; // abaikan pencarian yang masih berjalan
+        pbSearch.setVisibility(View.GONE);
         cardResults.setVisibility(View.GONE);
+        renderState();
     }
+
+    /**
+     * Sheet hasil dalam keadaan kosong / gagal: pesan jelas yang tidak hilang sendiri, dengan tombol
+     * "Coba lagi" bila {@code retry} tidak null (mis. saat offline).
+     */
+    private void showResultsMessage(String title, String msg, Runnable retry) {
+        tvResultsTitle.setText(title);
+        tvResultsMsg.setText(msg);
+        retryAction = retry;
+        btnRetry.setVisibility(retry != null ? View.VISIBLE : View.GONE);
+        groupResultsMsg.setVisibility(View.VISIBLE);
+        groupAiReply.setVisibility(View.GONE);
+        lvResultsBox.setVisibility(View.GONE);
+        cardResults.setVisibility(View.VISIBLE);
+        renderState();
+        cardResults.announceForAccessibility(title + ". " + msg);
+    }
+
+    private static final String MSG_OFFLINE =
+            "Tidak bisa terhubung ke server peta. Periksa koneksi internet, lalu coba lagi.";
 
     private void hideKeyboard() {
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -890,19 +1073,20 @@ public class MainActivity extends AppCompatActivity {
         map.getOverlays().add(myLoc);
     }
 
-    /** Titik biru bercincin putih (posisi saat diam). */
+    /** Posisi saat diam: titik kuning neon dengan cincin gelap dan pendar tipis. */
     private Bitmap locationDot() {
-        int s = dp(26);
+        int s = dp(30);
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         float r = s / 2f;
-        p.setColor(0x40000000);
-        c.drawCircle(r, r + dp(1), r - dp(1), p);
-        p.setColor(0xFFFFFFFF);
-        c.drawCircle(r, r, r - dp(2), p);
-        p.setColor(ContextCompat.getColor(this, R.color.loc_dot));
+        int neon = ContextCompat.getColor(this, R.color.loc_dot);
+        p.setColor(neon & 0x40FFFFFF); // pendar
+        c.drawCircle(r, r, r, p);
+        p.setColor(ContextCompat.getColor(this, R.color.loc_outline));
         c.drawCircle(r, r, r - dp(5), p);
+        p.setColor(neon);
+        c.drawCircle(r, r, r - dp(7) - 1, p);
         return b;
     }
 
@@ -921,7 +1105,7 @@ public class MainActivity extends AppCompatActivity {
         p.setStrokeJoin(Paint.Join.ROUND);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(dp(3));
-        p.setColor(0xFFFFFFFF);
+        p.setColor(ContextCompat.getColor(this, R.color.loc_outline));
         c.drawPath(path, p);
         p.setStyle(Paint.Style.FILL);
         p.setColor(ContextCompat.getColor(this, R.color.loc_dot));
@@ -935,6 +1119,7 @@ public class MainActivity extends AppCompatActivity {
         String q = etSearch.getText().toString().trim();
         if (q.isEmpty()) return;
         hideKeyboard();
+        hideResults();
         pbSearch.setVisibility(View.VISIBLE);
         final int token = ++searchToken;
         final GeoPoint me = myLoc != null ? myLoc.getMyLocation() : null;
@@ -948,19 +1133,24 @@ public class MainActivity extends AppCompatActivity {
                 List<Place> res = searchPlaces(q, anchor, near -> ui.post(() -> {
                     if (token != searchToken) return;
                     shown.add(near);
-                    showResults(near, me, null); // hasil terdekat tampil dulu, pencarian global masih berjalan
+                    showResults(near, me, anchor, null, null); // hasil terdekat tampil dulu, pencarian global masih berjalan
                 }));
                 ui.post(() -> {
                     if (token != searchToken) return;
                     pbSearch.setVisibility(View.GONE);
                     // tampilkan ulang hanya jika isinya berubah (supaya daftar tidak lompat ke atas)
-                    if (shown.isEmpty() || !samePlaces(shown.get(0), res)) showResults(res, me, null);
+                    if (res.isEmpty()) {
+                        showResultsMessage("TIDAK DITEMUKAN", "Tidak ada tempat bernama \u201C" + q
+                                + "\u201D. Coba ejaan lain atau tambahkan nama kota.", null);
+                    } else if (shown.isEmpty() || !samePlaces(shown.get(0), res)) {
+                        showResults(res, me, anchor, null, null);
+                    }
                 });
             } catch (Exception e) {
                 ui.post(() -> {
                     if (token != searchToken) return;
                     pbSearch.setVisibility(View.GONE);
-                    toast("Pencarian gagal. Periksa koneksi internet.");
+                    showResultsMessage("PENCARIAN GAGAL", MSG_OFFLINE, this::doSearch);
                 });
             }
         });
@@ -1032,20 +1222,21 @@ public class MainActivity extends AppCompatActivity {
                 ui.post(() -> {
                     if (token != searchToken) return;
                     pbSearch.setVisibility(View.GONE);
-                    if (out.isEmpty()) toast("Tidak menemukan tempat yang cocok. Coba kata lain.");
-                    else showResults(out, me, reply);
+                    if (out.isEmpty()) showResultsMessage("TIDAK DITEMUKAN",
+                            "AI tidak menemukan tempat yang cocok di sekitar. Coba kata lain.", null);
+                    else showResults(out, me, center, reply, null);
                 });
                 return;
             } catch (GeminiClient.AiException e) {
                 msg = e.getMessage();
             } catch (Exception e) {
-                msg = "Pencarian gagal. Periksa koneksi internet.";
+                msg = MSG_OFFLINE;
             }
             final String m = msg;
             ui.post(() -> {
                 if (token != searchToken) return;
                 pbSearch.setVisibility(View.GONE);
-                toast(m);
+                showResultsMessage("PENCARIAN AI GAGAL", m, () -> aiSearch(q));
             });
         });
     }
@@ -1180,6 +1371,8 @@ public class MainActivity extends AppCompatActivity {
             Place p = new Place();
             p.name = tags.optString("name");
             p.pt = new GeoPoint(pos.getDouble("lat"), pos.getDouble("lon"));
+            p.kategori = PoiLayer.kategori("", tags.optString("amenity", tags.optString("shop",
+                    tags.optString("tourism", tags.optString("leisure", "")))));
             String street = tags.optString("addr:street");
             String no = tags.optString("addr:housenumber");
             String kind = tags.optString("cuisine", tags.optString("amenity", tags.optString("shop", "")))
@@ -1211,50 +1404,174 @@ public class MainActivity extends AppCompatActivity {
         String cat = o.optString("category");
         p.wilayah = ("boundary".equals(cat) || "place".equals(cat)) && o.optInt("place_rank", 30) <= RANK_WILAYAH;
         p.importance = o.optDouble("importance", 0);
+        p.kategori = PoiLayer.kategori(cat, o.optString("type"));
         return p;
     }
 
-    private void showResults(List<Place> res, GeoPoint me, String aiReply) {
-        if (res.isEmpty()) {
-            toast("Tempat tidak ditemukan");
-            return;
+    /** Hasil di luar radius ini (dan bukan kota/provinsi) dipisah ke bagian "LEBIH JAUH". */
+    private static final double FAR_M = 50000;
+    private static final int FAR_MAX = 3;
+
+    /**
+     * Tampilkan sheet hasil. Tempat dalam 50 km (atau wilayah seperti kota) di atas; tempat yang jauh
+     * (mis. nama jalan yang sama di kota lain) dipisah di bawah judul "LEBIH JAUH" dan dibatasi 3,
+     * supaya daftar tidak penuh hasil ratusan km. Tiap hasil memakai ikon & warna kategorinya.
+     */
+    private void showResults(List<Place> res, GeoPoint me, GeoPoint anchor, String aiReply, String title) {
+        List<Place> near = new ArrayList<>(), far = new ArrayList<>();
+        for (Place p : res) {
+            if (p.wilayah || anchor == null || anchor.distanceToAsDouble(p.pt) <= FAR_M) near.add(p);
+            else far.add(p);
         }
+        List<Object> rows = new ArrayList<>(near);
+        if (!far.isEmpty()) {
+            if (!near.isEmpty()) rows.add("LEBIH JAUH · > 50 KM");
+            rows.addAll(near.isEmpty() ? far : far.subList(0, Math.min(FAR_MAX, far.size())));
+        }
+        int n = rows.size() - (near.isEmpty() || far.isEmpty() ? 0 : 1);
+
         boolean hasAi = aiReply != null && !aiReply.isEmpty();
         groupAiReply.setVisibility(hasAi ? View.VISIBLE : View.GONE);
         tvAiReply.setText(hasAi ? aiReply : "");
-        lvResults.setAdapter(new PlaceAdapter(res, me));
+        groupResultsMsg.setVisibility(View.GONE);
+        lvResultsBox.setVisibility(View.VISIBLE);
+        tvResultsTitle.setText((title != null ? title : near.isEmpty() ? "HASIL TERJAUH" : "HASIL")
+                + " · " + n + " TEMPAT");
+        lvResults.setAdapter(new PlaceAdapter(rows, me));
         lvResults.setOnItemClickListener((parent, view, pos, id) -> {
-            Place p = res.get(pos);
+            Object o = rows.get(pos);
+            if (!(o instanceof Place)) return;
+            Place p = (Place) o;
             hideResults();
             etSearch.setText(p.name);
             hideKeyboard();
             setDestination(p);
         });
         cardResults.setVisibility(View.VISIBLE);
+        renderState();
     }
 
-    private class PlaceAdapter extends ArrayAdapter<Place> {
+    private class PlaceAdapter extends ArrayAdapter<Object> {
         private final GeoPoint me;
 
-        PlaceAdapter(List<Place> items, GeoPoint me) {
+        PlaceAdapter(List<Object> items, GeoPoint me) {
             super(MainActivity.this, 0, items);
             this.me = me;
+        }
+
+        @Override
+        public int getViewTypeCount() {
+            return 2;
+        }
+
+        @Override
+        public int getItemViewType(int pos) {
+            return getItem(pos) instanceof Place ? 0 : 1;
+        }
+
+        @Override
+        public boolean isEnabled(int pos) {
+            return getItem(pos) instanceof Place;
         }
 
         @NonNull
         @Override
         public View getView(int pos, View v, @NonNull ViewGroup parent) {
+            Object o = getItem(pos);
+            if (!(o instanceof Place)) {
+                if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.item_place_header, parent, false);
+                ((TextView) v).setText(String.valueOf(o));
+                return v;
+            }
             if (v == null) v = LayoutInflater.from(getContext()).inflate(R.layout.item_place, parent, false);
-            Place p = getItem(pos);
-            if (p == null) return v;
+            Place p = (Place) o;
             ((TextView) v.findViewById(R.id.tvTitle)).setText(p.name);
             TextView sub = v.findViewById(R.id.tvSubtitle);
             sub.setText(p.address);
             sub.setVisibility(p.address.isEmpty() ? View.GONE : View.VISIBLE);
             ((TextView) v.findViewById(R.id.tvDistance))
                     .setText(me != null ? formatDist(me.distanceToAsDouble(p.pt)) : "");
+            TextView icon = v.findViewById(R.id.tvIcon);
+            String k = p.wilayah ? "wilayah" : p.kategori;
+            int warna = p.wilayah ? ContextCompat.getColor(getContext(), R.color.neon_cyan) : PoiLayer.warnaKategori(k);
+            icon.setText(p.wilayah ? "◎" : PoiLayer.simbolKategori(k));
+            icon.setTextColor(warna);
+            android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+            ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            ring.setColor(0xFF0B0B14);
+            ring.setStroke(dp(2), warna);
+            icon.setBackground(ring);
             return v;
         }
+    }
+
+    // ---------------------------------------------------------------- chip kategori
+
+    /** {label, kategori ikon, kata kunci Nominatim, filter Overpass cadangan} */
+    private static final String[][] KATEGORI_CHIP = {
+            {"Makan", "makan", "restaurant", "[\"amenity\"~\"^(restaurant|fast_food|food_court)$\"]"},
+            {"Kafe", "kafe", "cafe", "[\"amenity\"=\"cafe\"]"},
+            {"SPBU", "spbu", "fuel", "[\"amenity\"=\"fuel\"]"},
+            {"ATM", "bank", "atm", "[\"amenity\"~\"^(atm|bank)$\"]"},
+            {"Minimarket", "belanja", "convenience", "[\"shop\"~\"^(convenience|supermarket)$\"]"},
+            {"Apotek", "apotek", "pharmacy", "[\"amenity\"=\"pharmacy\"]"},
+            {"Masjid", "ibadah", "mosque", "[\"amenity\"=\"place_of_worship\"][\"religion\"=\"muslim\"]"},
+            {"RS & Klinik", "kesehatan", "hospital", "[\"amenity\"~\"^(hospital|clinic)$\"]"},
+            {"Hotel", "hotel", "hotel", "[\"tourism\"~\"^(hotel|guest_house)$\"]"},
+    };
+
+    private void setupCategoryChips() {
+        com.google.android.material.chip.ChipGroup g = findViewById(R.id.chipsKategori);
+        for (String[] k : KATEGORI_CHIP) {
+            com.google.android.material.chip.Chip c = new com.google.android.material.chip.Chip(this);
+            c.setText(k[0]);
+            c.setChipIconTint(android.content.res.ColorStateList.valueOf(PoiLayer.warnaKategori(k[1])));
+            c.setContentDescription("Cari " + k[0] + " terdekat");
+            c.setOnClickListener(v -> searchCategory(k));
+            g.addView(c);
+        }
+    }
+
+    /** Chip kategori: cari jenis tempat itu di sekitar posisi (3 km, lalu 8 km), urut dari terdekat. */
+    private void searchCategory(String[] k) {
+        hideKeyboard();
+        etSearch.setText(k[0]);
+        pbSearch.setVisibility(View.VISIBLE);
+        final int token = ++searchToken;
+        final GeoPoint me = myLoc != null ? myLoc.getMyLocation() : null;
+        final GeoPoint c = me != null ? me
+                : new GeoPoint(map.getMapCenter().getLatitude(), map.getMapCenter().getLongitude());
+        io.execute(() -> {
+            try {
+                List<Place> res = nominatimNearby(k[2], c, 3000);
+                if (res.size() < 3) {
+                    Thread.sleep(1100); // kebijakan Nominatim: maks 1 permintaan/detik
+                    mergePlaces(res, nominatimNearby(k[2], c, 8000));
+                }
+                if (res.isEmpty()) {
+                    try {
+                        res = overpass(k[3], c, 8000);
+                    } catch (IOException ignored) {
+                    }
+                }
+                for (Place p : res) if ("umum".equals(p.kategori)) p.kategori = k[1];
+                res.sort((a, b) -> Double.compare(c.distanceToAsDouble(a.pt), c.distanceToAsDouble(b.pt)));
+                final List<Place> out = limit(res);
+                ui.post(() -> {
+                    if (token != searchToken) return;
+                    pbSearch.setVisibility(View.GONE);
+                    if (out.isEmpty()) showResultsMessage(k[0].toUpperCase(Locale.ROOT),
+                            "Tidak ada " + k[0].toLowerCase(Locale.ROOT) + " dalam 8 km dari sini.", null);
+                    else showResults(out, me, c, null, k[0].toUpperCase(Locale.ROOT) + " TERDEKAT");
+                });
+            } catch (Exception e) {
+                ui.post(() -> {
+                    if (token != searchToken) return;
+                    pbSearch.setVisibility(View.GONE);
+                    showResultsMessage(k[0].toUpperCase(Locale.ROOT), MSG_OFFLINE, () -> searchCategory(k));
+                });
+            }
+        });
     }
 
     /** Reverse geocoding titik yang ditekan lama: Nominatim (nama tempat), cadangan Geocoder Android (P7). */
@@ -1304,6 +1621,7 @@ public class MainActivity extends AppCompatActivity {
         Place p = new Place();
         p.pt = new GeoPoint(poi.lat, poi.lon);
         p.name = poi.nama;
+        p.kategori = poi.kategori;
         p.address = PoiLayer.labelKategori(poi.kategori)
                 + (poi.alamat != null && !poi.alamat.isEmpty() ? " • " + poi.alamat : "");
         etSearch.setText(poi.nama);
@@ -1470,12 +1788,40 @@ public class MainActivity extends AppCompatActivity {
         tvEta.setText(formatDur(dur));
         tvDist.setText("(" + formatDist(dist) + ")  •  tiba " + clockIn(dur));
 
-        if (!navigating && pts.size() > 1) {
-            BoundingBox bb = BoundingBox.fromGeoPoints(pts);
-            // beri ruang ekstra di bawah karena tertutup kartu rute
-            map.post(() -> map.zoomToBoundingBox(bb.increaseByScale(1.35f), true, dp(48)));
-        }
+        if (!navigating && pts.size() > 1) map.post(() -> fitRoute(pts));
         map.invalidate();
+    }
+
+    /**
+     * Bingkai seluruh rute di bagian peta yang TERLIHAT: di antara strip status di atas dan sheet rute
+     * di bawah. Kotak batas diperluas tidak simetris (lebih banyak ke arah yang tertutup), jadi titik
+     * awal dan tujuan tidak tersembunyi di balik kartu.
+     */
+    private void fitRoute(List<GeoPoint> pts) {
+        if (pts.size() < 2 || map.getHeight() == 0) return;
+        BoundingBox bb = BoundingBox.fromGeoPoints(pts);
+        int h = map.getHeight(), w = map.getWidth(), pad = dp(20);
+        int[] loc = new int[2], mapLoc = new int[2];
+        map.getLocationInWindow(mapLoc);
+        View top = navigating ? cardBanner : cardStrip;
+        top.getLocationInWindow(loc);
+        int topObs = top.getVisibility() == View.VISIBLE ? loc[1] + top.getHeight() - mapLoc[1] : 0;
+        View bottom = findViewById(R.id.bottomBar);
+        bottom.getLocationInWindow(loc);
+        int bottomObs = Math.max(0, mapLoc[1] + h - loc[1]);
+        int visible = h - topObs - bottomObs - 2 * pad;
+        if (visible < h / 6) { // layar terlalu sempit (mis. teks sangat besar): bingkai biasa
+            map.zoomToBoundingBox(bb.increaseByScale(1.3f), true, pad, 18.0, null);
+            return;
+        }
+        double latSpan = Math.max(bb.getLatitudeSpan(), 0.0005), lonSpan = Math.max(bb.getLongitudeSpanWithDateLine(), 0.0005);
+        double perPx = latSpan / visible;
+        double north = bb.getLatNorth() + (topObs + pad) * perPx;
+        double south = bb.getLatSouth() - (bottomObs + pad) * perPx;
+        double lonPad = lonSpan * pad / Math.max(1, w - 2 * pad);
+        BoundingBox fit = new BoundingBox(Math.min(85, north), bb.getLonEast() + lonPad,
+                Math.max(-85, south), bb.getLonWest() - lonPad);
+        map.zoomToBoundingBox(fit, true, 0, 18.0, null);
     }
 
     private Polyline makeLine(List<GeoPoint> pts, int colorRes, int widthDp) {
@@ -1576,7 +1922,8 @@ public class MainActivity extends AppCompatActivity {
         renderState();
         applyLayer();
         if (routePts.size() > 1) {
-            map.zoomToBoundingBox(BoundingBox.fromGeoPoints(routePts).increaseByScale(1.35f), true, dp(48));
+            List<GeoPoint> pts = new ArrayList<>(routePts);
+            map.post(() -> fitRoute(pts)); // tunggu kartu rute selesai diukur ulang
         }
     }
 
@@ -1675,11 +2022,14 @@ public class MainActivity extends AppCompatActivity {
     // ---------------------------------------------------------------- 3 sensor
 
     private void setupSensors() {
-        fabCompass = findViewById(R.id.fabCompass);
-        if (!hub.hasCompass()) fabCompass.setVisibility(View.GONE);
+        btnCompass = findViewById(R.id.btnCompass);
+        if (!hub.hasCompass()) {
+            btnCompass.setVisibility(View.GONE);
+            tvStripHeading.setVisibility(View.GONE);
+        }
 
         // Tap: putar peta mengikuti arah HP. Tekan lama: buka layar Kompas & Sensor.
-        fabCompass.setOnClickListener(v -> {
+        btnCompass.setOnClickListener(v -> {
             if (navigating) {
                 toast("Saat navigasi, peta otomatis mengikuti arah");
                 return;
@@ -1691,7 +2041,7 @@ public class MainActivity extends AppCompatActivity {
             }
             setCompassMode(!compassMode);
         });
-        fabCompass.setOnLongClickListener(v -> {
+        btnCompass.setOnLongClickListener(v -> {
             openScreen(SensorActivity.class, true);
             return true;
         });
@@ -1704,7 +2054,8 @@ public class MainActivity extends AppCompatActivity {
                 lastCompassUi = now;
                 // ikon kompas menunjuk utara relatif terhadap tampilan peta
                 float mapRot = map.getMapOrientation();
-                fabCompass.setRotation(compassMode ? -az : mapRot);
+                btnCompass.setRotation(compassMode ? -az : mapRot);
+                tvStripHeading.setText(headingText(az));
                 if (compassMode && !navigating) map.setMapOrientation(-az);
             }
 
@@ -1717,16 +2068,22 @@ public class MainActivity extends AppCompatActivity {
 
     private void setCompassMode(boolean on) {
         compassMode = on;
-        fabCompass.setSupportImageTintList(null);
-        fabCompass.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                com.google.android.material.color.MaterialColors.getColor(fabCompass,
-                        on ? com.google.android.material.R.attr.colorPrimaryContainer
-                                : com.google.android.material.R.attr.colorSurfaceContainerHigh)));
+        btnCompass.setImageTintList(on ? android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(this, R.color.neon_cyan)) : null);
+        btnCompass.setBackgroundResource(on ? R.drawable.bg_hud_chip : 0);
+        btnCompass.setContentDescription(getString(R.string.cd_compass) + (on ? ". Aktif" : ""));
         if (!on) {
             map.setMapOrientation(0f);
-            fabCompass.setRotation(0f);
+            btnCompass.setRotation(0f);
         }
         toast(on ? "Mode kompas: peta mengikuti arah HP" : "Peta menghadap utara");
+    }
+
+    /** Arah hadap HP untuk strip status, mis. "045° TL". */
+    private static String headingText(float az) {
+        int d = Math.round((az % 360 + 360) % 360) % 360;
+        String[] arah = {"U", "TL", "T", "TG", "S", "BD", "B", "BL"};
+        return String.format(Locale.US, "%03d° %s", d, arah[Math.round(d / 45f) % 8]);
     }
 
     /** Sensor goyang (akselerometer): klaim quest, atau aksi cepat sesuai Pengaturan. */
@@ -2018,53 +2375,6 @@ public class MainActivity extends AppCompatActivity {
 
     // ---------------------------------------------------------------- menu utama & layar lain
 
-    /** PopupMenu dari res/menu/menu_map.xml (pola menu materi P7). */
-    private void showMainMenu(View anchor) {
-        android.widget.PopupMenu pm = new android.widget.PopupMenu(this, anchor);
-        pm.getMenuInflater().inflate(R.menu.menu_map, pm.getMenu());
-        pm.setForceShowIcon(true);
-        // Semua ikon menu diwarnai cyan neon (sebagian ikon aslinya hitam -> tidak terlihat di latar gelap)
-        android.content.res.ColorStateList neon = android.content.res.ColorStateList.valueOf(
-                ContextCompat.getColor(this, R.color.neon_cyan));
-        for (int i = 0; i < pm.getMenu().size(); i++) {
-            android.view.MenuItem it = pm.getMenu().getItem(i);
-            it.setIconTintList(neon);
-            if (it.hasSubMenu()) {
-                for (int j = 0; j < it.getSubMenu().size(); j++) it.getSubMenu().getItem(j).setIconTintList(neon);
-            }
-        }
-        int[] ids = {R.id.peta_otomatis, R.id.peta_normal, R.id.peta_gelap, R.id.peta_satelit,
-                R.id.peta_hybrid, R.id.peta_terrain};
-        pm.getMenu().findItem(ids[layer]).setChecked(true);
-        pm.getMenu().findItem(R.id.menu_poi).setChecked(poiLayer.isEnabled());
-        pm.setOnMenuItemClickListener(item -> {
-            int id = item.getItemId();
-            for (int i = 0; i < ids.length; i++) {
-                if (id == ids[i]) {
-                    setLayer(i);
-                    return true;
-                }
-            }
-            if (id == R.id.menu_poi) {
-                boolean on = !poiLayer.isEnabled();
-                poiLayer.setEnabled(on);
-                prefs.edit().putBoolean(Prefs.POI, on).apply();
-                toast(on ? "Penanda tempat ditampilkan (zoom dekat)" : "Penanda tempat disembunyikan");
-            } else if (id == R.id.menu_quest) openScreen(QuestActivity.class, false);
-            else if (id == R.id.menu_gps) {
-                if (myLoc == null) ensurePermission();
-                gpsPanel.toggle();
-            } else if (id == R.id.menu_favorit) openScreen(FavoritActivity.class, false);
-            else if (id == R.id.menu_riwayat) openScreen(RiwayatActivity.class, false);
-            else if (id == R.id.menu_sensor) openScreen(SensorActivity.class, true);
-            else if (id == R.id.menu_koordinat) showKoordinatDialog();
-            else if (id == R.id.menu_pengaturan) openScreen(PengaturanActivity.class, false);
-            else return false;
-            return true;
-        });
-        pm.show();
-    }
-
     /** Buka Activity lain dengan explicit intent; posisi GPS dititipkan lewat putExtra (P03). */
     private void openScreen(Class<?> cls, boolean withDestination) {
         Intent i = new Intent(this, cls);
@@ -2203,6 +2513,59 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Perbarui alamat perkiraan posisi GPS (dipakai AI sebagai konteks), maksimal tiap 200 m. */
+    /** Strip status HUD: kualitas GPS (titik warna + akurasi) dan nama area, diperbarui tiap 2 detik. */
+    private final Runnable stripTick = new Runnable() {
+        @Override
+        public void run() {
+            updateStrip();
+            ui.postDelayed(this, 2000);
+        }
+    };
+
+    private void updateStrip() {
+        String gps;
+        int color;
+        Location fix = myLoc != null ? myLoc.getLastFix() : null;
+        if (!hasLocationPermission()) {
+            gps = "GPS · IZIN";
+            color = R.color.neon_red;
+        } else if (!gpsPanel.gpsEnabled()) {
+            gps = "GPS MATI";
+            color = R.color.neon_red;
+        } else if (fix == null || !fix.hasAccuracy()) {
+            gps = getString(R.string.strip_gps_wait);
+            color = R.color.neon_yellow;
+        } else {
+            gps = String.format(Locale.US, "GPS ±%dM", Math.round(fix.getAccuracy()));
+            color = fix.getAccuracy() <= 25 ? R.color.neon_green : R.color.neon_yellow;
+        }
+        tvStripGps.setText(gps);
+        vStripDot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, color)));
+        findViewById(R.id.btnStripGps).setContentDescription(gps + ". " + getString(R.string.cd_gps_info));
+        if (fix != null) refreshMyAddress();
+        tvStripPlace.setText(myArea != null ? myArea : getString(R.string.strip_place_wait));
+    }
+
+    /** Nama area singkat dari alamat Nominatim, mis. "Genteng, Surabaya". */
+    private static String areaName(JSONObject a) {
+        if (a == null) return null;
+        String kecil = "", besar = "";
+        for (String k : new String[]{"suburb", "village", "neighbourhood", "quarter", "city_district"}) {
+            if (!a.optString(k).isEmpty()) {
+                kecil = a.optString(k);
+                break;
+            }
+        }
+        for (String k : new String[]{"city", "town", "municipality", "county", "state"}) {
+            if (!a.optString(k).isEmpty()) {
+                besar = a.optString(k).replaceFirst("^(Kota|Kabupaten) ", "");
+                break;
+            }
+        }
+        if (kecil.isEmpty() && besar.isEmpty()) return null;
+        return kecil.isEmpty() ? besar : besar.isEmpty() ? kecil : kecil + ", " + besar;
+    }
+
     private void refreshMyAddress() {
         GeoPoint me = myLoc != null ? myLoc.getMyLocation() : null;
         if (me == null) return;
@@ -2213,8 +2576,16 @@ public class MainActivity extends AppCompatActivity {
                 String url = String.format(Locale.US,
                         "https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&zoom=17&lat=%.6f&lon=%.6f",
                         me.getLatitude(), me.getLongitude());
-                String addr = new JSONObject(Net.get(url)).optString("display_name", "");
-                if (!addr.isEmpty()) ui.post(() -> myAddress = addr);
+                JSONObject o = new JSONObject(Net.get(url));
+                String addr = o.optString("display_name", "");
+                String area = areaName(o.optJSONObject("address"));
+                ui.post(() -> {
+                    if (!addr.isEmpty()) myAddress = addr;
+                    if (area != null) {
+                        myArea = area;
+                        tvStripPlace.setText(area);
+                    }
+                });
             } catch (Exception ignored) {
                 ui.post(() -> myAddressAt = null); // coba lagi lain kali
             }

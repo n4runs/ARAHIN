@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">ARAHIN</string>
-    <string name="search_hint">Cari tempat atau alamat</string>
+    <string name="search_hint">Mau ke mana?</string>
     <string name="poi_loading">Memuat tempat…</string>
     <string name="splash_cd">Memuat ARAHIN</string>
     <string name="splash_tagline">ASISTEN RUTE &amp; ARAH</string>
@@ -24,4 +24,17 @@
     <string name="ai_summary">Ringkas</string>
     <string name="chat_hint">Tanya apa saja tentang perjalananmu…</string>
     <string name="cd_send">Kirim</string>
+    <string name="cd_compass">Kompas. Ketuk untuk memutar peta mengikuti arah HP, tekan lama untuk layar Kompas</string>
+    <string name="cd_close_results">Tutup hasil pencarian</string>
+    <string name="cd_save_fav">Simpan ke favorit</string>
+    <string name="cd_ai_summary">Ringkas rute dengan AI</string>
+    <string name="strip_gps_wait">GPS ···</string>
+    <string name="strip_place_wait">Mencari lokasimu…</string>
+    <string name="quest_label">SIDE QUEST</string>
+    <string name="route_label">TUJUAN</string>
+    <string name="retry">Coba lagi</string>
+    <string name="chip_ai">Tanya AI</string>
+    <string name="map_sheet_title">PETA &amp; ALAT</string>
+    <string name="map_sheet_types">JENIS PETA</string>
+    <string name="map_sheet_tools">ALAT</string>
 </resources>

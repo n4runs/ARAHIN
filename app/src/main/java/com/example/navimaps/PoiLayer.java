@@ -53,19 +53,19 @@ public class PoiLayer {
     private static final Map<String, Object[]> GAYA = new HashMap<>();
 
     static {
-        GAYA.put("makan", new Object[]{"🍴", 0xFFF57C00, "Tempat makan"});
-        GAYA.put("kafe", new Object[]{"☕", 0xFFF57C00, "Kafe"});
-        GAYA.put("belanja", new Object[]{"🛒", 0xFF1E88E5, "Belanja"});
-        GAYA.put("kesehatan", new Object[]{"✚", 0xFFE53935, "Kesehatan"});
-        GAYA.put("apotek", new Object[]{"💊", 0xFFE53935, "Apotek"});
-        GAYA.put("bank", new Object[]{"🏦", 0xFF5C6BC0, "Bank / ATM"});
-        GAYA.put("ibadah", new Object[]{"🕌", 0xFF78909C, "Tempat ibadah"});
-        GAYA.put("sekolah", new Object[]{"🎓", 0xFF8D6E63, "Pendidikan"});
-        GAYA.put("spbu", new Object[]{"⛽", 0xFF1E88E5, "SPBU"});
-        GAYA.put("hotel", new Object[]{"🛏", 0xFFD81B60, "Penginapan"});
-        GAYA.put("wisata", new Object[]{"📷", 0xFF00897B, "Wisata"});
-        GAYA.put("taman", new Object[]{"🌳", 0xFF43A047, "Taman"});
-        GAYA.put("umum", new Object[]{"📍", 0xFF607D8B, "Tempat"});
+        GAYA.put("makan", new Object[]{"🍴", 0xFFFF9F1C, "Tempat makan"});
+        GAYA.put("kafe", new Object[]{"☕", 0xFFFFB86B, "Kafe"});
+        GAYA.put("belanja", new Object[]{"🛒", 0xFF4D9FFF, "Belanja"});
+        GAYA.put("kesehatan", new Object[]{"✚", 0xFFFF3864, "Kesehatan"});
+        GAYA.put("apotek", new Object[]{"💊", 0xFFFF5C8A, "Apotek"});
+        GAYA.put("bank", new Object[]{"🏦", 0xFFB26BFF, "Bank / ATM"});
+        GAYA.put("ibadah", new Object[]{"🕌", 0xFF9AA8D0, "Tempat ibadah"});
+        GAYA.put("sekolah", new Object[]{"🎓", 0xFFFFD166, "Pendidikan"});
+        GAYA.put("spbu", new Object[]{"⛽", 0xFF4DD2FF, "SPBU"});
+        GAYA.put("hotel", new Object[]{"🛏", 0xFFFF6AD5, "Penginapan"});
+        GAYA.put("wisata", new Object[]{"📷", 0xFF00FF9F, "Wisata"});
+        GAYA.put("taman", new Object[]{"🌳", 0xFF5BE37D, "Taman"});
+        GAYA.put("umum", new Object[]{"◆", 0xFF8FA3C8, "Tempat"});
     }
 
     private static final String[] OVERPASS = {
@@ -120,8 +120,13 @@ public class PoiLayer {
         map.addOnFirstLayoutListener((v, l, t, r, b) -> update());
     }
 
+    /** true setelah close(): hasil baca/unduh yang datang terlambat diabaikan (peta sudah dilepas). */
+    private volatile boolean closed;
+
     /** Panggil di onDestroy(). */
     public void close() {
+        closed = true;
+        ui.removeCallbacksAndMessages(null);
         try {
             db.close();
         } catch (Exception ignored) {
@@ -178,8 +183,20 @@ public class PoiLayer {
         return g != null ? (String) g[2] : "Tempat";
     }
 
+    /** Warna neon kategori (dipakai juga di daftar hasil pencarian & chip). */
+    public static int warnaKategori(String k) {
+        Object[] g = GAYA.containsKey(k) ? GAYA.get(k) : GAYA.get("umum");
+        return (int) g[1];
+    }
+
+    public static String simbolKategori(String k) {
+        Object[] g = GAYA.containsKey(k) ? GAYA.get(k) : GAYA.get("umum");
+        return (String) g[0];
+    }
+
     /** Dipanggil (dengan jeda) setiap peta digeser atau di-zoom. */
     public void update() {
+        if (closed) return;
         updatedOnce = true;
         if (!enabled) {
             reportLoading();
@@ -232,6 +249,7 @@ public class PoiLayer {
             final List<Poi> found = list;
             final BoundingBox fresh = area;
             ui.post(() -> {
+                if (closed) return;
                 reading = false;
                 firstReadDone = true;
                 if (found != null) {
@@ -287,6 +305,7 @@ public class PoiLayer {
             }
             final boolean inDb = saved;
             ui.post(() -> {
+                if (closed) return;
                 loading = false;
                 reportLoading();
                 if (out == null) return;
@@ -385,13 +404,17 @@ public class PoiLayer {
         Canvas c = new Canvas(b);
         float cx = r, cy = h / 2f;
 
+        // gaya HUD: inti gelap + cincin neon warna kategori (bukan pin putih ala peta biasa)
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setColor(0x40000000); // bayangan
+        fill.setColor(0x66000000); // bayangan
         c.drawCircle(cx, cy + dp(1), r - dp(0.5f), fill);
-        fill.setColor(0xFFFFFFFF); // cincin putih
-        c.drawCircle(cx, cy, r - dp(0.5f), fill);
-        fill.setColor(warna);
-        c.drawCircle(cx, cy, r - dp(2), fill);
+        fill.setColor(0xF20B0B14);
+        c.drawCircle(cx, cy, r - dp(1), fill);
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(dp(2));
+        ring.setColor(warna);
+        c.drawCircle(cx, cy, r - dp(2), ring);
 
         Paint emoji = new Paint(Paint.ANTI_ALIAS_FLAG);
         emoji.setTextSize(sp(11));
@@ -407,9 +430,9 @@ public class PoiLayer {
             halo.setStyle(Paint.Style.STROKE);
             halo.setStrokeWidth(dp(3));
             halo.setStrokeJoin(Paint.Join.ROUND);
-            halo.setColor(0xF2FFFFFF);
+            halo.setColor(0xE607070D);
             c.drawText(nama, tx, ty, halo);
-            teks.setColor(gelapkan(warna));
+            teks.setColor(terangkan(warna));
             c.drawText(nama, tx, ty, teks);
         }
         if (cacheIkon.size() > 400) cacheIkon.clear();
@@ -417,8 +440,12 @@ public class PoiLayer {
         return b;
     }
 
-    private static int gelapkan(int c) {
-        int r = (int) (((c >> 16) & 0xFF) * 0.7), g = (int) (((c >> 8) & 0xFF) * 0.7), b = (int) ((c & 0xFF) * 0.7);
+    /** Campur 35% putih: label tetap berwarna kategori tapi kontras tinggi di peta gelap. */
+    private static int terangkan(int c) {
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        r += (int) ((255 - r) * 0.35);
+        g += (int) ((255 - g) * 0.35);
+        b += (int) ((255 - b) * 0.35);
         return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 

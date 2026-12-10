@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MaxHeightLayout: tinggi maksimal = pecahan dari tinggi layar (mis. 0.5 = setengah layar) -->
+    <declare-styleable name="MaxHeightLayout">
+        <attr name="maxHeightFraction" format="float" />
+    </declare-styleable>
+</resources>

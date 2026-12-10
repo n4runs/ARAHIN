@@ -33,7 +33,7 @@ public class PengaturanActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        NavBar.setup(this, NavBar.ATUR, null); // layar tab: tanpa panah kembali, pakai tab bawah
 
         etNama = findViewById(R.id.etNama);
         etTarget = findViewById(R.id.etTarget);

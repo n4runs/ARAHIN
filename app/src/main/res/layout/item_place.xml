@@ -5,19 +5,19 @@
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="60dp"
     android:orientation="horizontal"
     android:paddingHorizontal="16dp"
     android:paddingVertical="10dp">
 
-    <ImageView
+    <!-- ikon kategori (simbol + cincin warna kategori, sama dengan penanda di peta) -->
+    <TextView
+        android:id="@+id/tvIcon"
         android:layout_width="36dp"
         android:layout_height="36dp"
-        android:background="@drawable/bg_icon_circle"
+        android:gravity="center"
         android:importantForAccessibility="no"
-        android:padding="8dp"
-        android:src="@drawable/ic_place"
-        app:tint="?attr/colorOnSecondaryContainer" />
+        android:textSize="15sp" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -51,6 +51,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp" />
+        android:fontFamily="monospace"
+        android:textColor="@color/neon_cyan"
+        android:textSize="13sp"
+        android:textStyle="bold" />
 </LinearLayout>

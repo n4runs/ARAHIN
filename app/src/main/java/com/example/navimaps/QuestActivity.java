@@ -54,7 +54,7 @@ public class QuestActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        NavBar.setup(this, NavBar.QUEST, null); // layar tab: tanpa panah kembali, pakai tab bawah
 
         db = new DbHelper(this);
         me = Extras.myLocation(getIntent());

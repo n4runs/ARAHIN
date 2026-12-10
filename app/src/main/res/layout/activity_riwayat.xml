@@ -11,7 +11,6 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="Riwayat Perjalanan" />
 
     <!-- Statistik total: 3 kolom berbagi lebar (0dp + weight) -->
@@ -135,4 +134,7 @@
             android:text="Belum ada riwayat.\nMulai navigasi ke suatu tujuan, perjalananmu akan tercatat otomatis di sini."
             android:textColor="?attr/colorOnSurfaceVariant" />
     </FrameLayout>
+
+    <!-- tab bawah (sama dengan layar peta) -->
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>

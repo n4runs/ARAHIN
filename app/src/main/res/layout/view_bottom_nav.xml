@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tab bawah ARAHIN (dipakai di Peta, Favorit, Riwayat, Quest, Pengaturan). Diatur oleh NavBar.java.
+    Tab aktif: ikon & label cyan + garis neon di atasnya.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottomNav"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/nav_bg"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cp_outline" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal">
+
+        <include android:id="@+id/navPeta" layout="@layout/item_nav" />
+        <include android:id="@+id/navFavorit" layout="@layout/item_nav" />
+        <include android:id="@+id/navRiwayat" layout="@layout/item_nav" />
+        <include android:id="@+id/navQuest" layout="@layout/item_nav" />
+        <include android:id="@+id/navAtur" layout="@layout/item_nav" />
+    </LinearLayout>
+</LinearLayout>

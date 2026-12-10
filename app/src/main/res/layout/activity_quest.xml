@@ -12,7 +12,6 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="Side Quest" />
 
     <!-- Kartu profil pemain -->
@@ -79,6 +78,14 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/tvLevel" />
 
+            <!-- bar XP selalu di bawah teks terpanjang (teks besar bisa lebih tinggi dari kotak level) -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierProfil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="tvLevel,tvXp,tvStreak" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/pbXp"
                 android:layout_width="0dp"
@@ -88,7 +95,7 @@
                 app:indicatorColor="@color/neon_magenta"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tvLevel"
+                app:layout_constraintTop_toBottomOf="@id/barrierProfil"
                 app:trackColor="#40FFFFFF"
                 app:trackCornerRadius="4dp"
                 app:trackThickness="8dp" />
@@ -211,4 +218,7 @@
             android:text="Belum ada quest.\nTekan 🎲 dan biarkan AI memberimu misi kecil di sekitarmu."
             android:textColor="?attr/colorOnSurfaceVariant" />
     </FrameLayout>
+
+    <!-- tab bawah (sama dengan layar peta) -->
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>

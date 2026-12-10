@@ -12,7 +12,6 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="Tempat Favorit" />
 
     <TextView
@@ -72,4 +71,7 @@
             android:text="Tambah"
             app:icon="@drawable/ic_add" />
     </FrameLayout>
+
+    <!-- tab bawah (sama dengan layar peta) -->
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>

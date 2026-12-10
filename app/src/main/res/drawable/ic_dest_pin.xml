@@ -1,10 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Penanda tujuan: berlian neon magenta di atas tiang (titik tujuan = ujung bawah tiang) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="36dp" android:height="48dp"
     android:viewportWidth="36" android:viewportHeight="48">
-    <path android:fillColor="#33000000"
-        android:pathData="M18,47c2.5,0 4.5,-0.9 4.5,-2s-2,-2 -4.5,-2 -4.5,0.9 -4.5,2 2,2 4.5,2z" />
-    <path android:fillColor="#FFEA4335" android:strokeColor="#FFB3261E" android:strokeWidth="1.5"
-        android:pathData="M18,2C10.3,2 4,8.2 4,15.9c0,10.3 14,29.1 14,29.1s14,-18.8 14,-29.1C32,8.2 25.7,2 18,2z" />
-    <path android:fillColor="#FFFFFFFF"
-        android:pathData="M18,10.5a5.5,5.5 0,1 1,0 11a5.5,5.5 0,1 1,0 -11z" />
+    <path android:fillColor="#66000000"
+        android:pathData="M18,47.5c2.8,0 5,-0.8 5,-1.8s-2.2,-1.8 -5,-1.8 -5,0.8 -5,1.8 2.2,1.8 5,1.8z" />
+    <path android:fillColor="#FFFF2A6D"
+        android:pathData="M16.8,28h2.4v18h-2.4z" />
+    <path android:fillColor="#F20B0B14" android:strokeColor="#FFFF2A6D" android:strokeWidth="2.5"
+        android:pathData="M18,2.5L31.5,16L18,29.5L4.5,16Z" />
+    <path android:fillColor="#FFFF2A6D"
+        android:pathData="M18,10L24,16L18,22L12,16Z" />
 </vector>

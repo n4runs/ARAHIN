@@ -45,7 +45,7 @@ public class FavoritActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        NavBar.setup(this, NavBar.FAVORIT, null); // layar tab: tanpa panah kembali, pakai tab bawah
 
         db = new DbHelper(this);
         asal = Extras.myLocation(getIntent()); // posisi GPS yang dititipkan MainActivity

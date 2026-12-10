@@ -62,6 +62,8 @@
 
         <!-- animasi perpindahan layar untuk semua Activity -->
         <item name="android:windowAnimationStyle">@style/Animation.NaviMaps.Screen</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Cyber.BottomSheet</item>
+        <item name="chipStyle">@style/Widget.Cyber.Chip</item>
     </style>
 
     <style name="Theme.NaviMaps" parent="Base.Theme.NaviMaps" />
@@ -132,7 +134,79 @@
         <item name="android:textSize">11sp</item>
     </style>
 
+    <!-- Kartu HUD kecil di atas peta (strip status, rail, quest): sudut terpotong kecil -->
+    <style name="ShapeAppearance.Cyber.Hud" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">10dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+        <item name="cornerSizeBottomLeft">10dp</item>
+    </style>
+
     <!-- Widget -->
+    <style name="Widget.Cyber.Card.Hud" parent="Widget.Cyber.Card">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Hud</item>
+        <item name="cardBackgroundColor">@color/dock_bg</item>
+        <item name="cardElevation">4dp</item>
+    </style>
+    <!-- Sheet yang naik dari dock (hasil pencarian, rute) -->
+    <style name="Widget.Cyber.Card.Sheet" parent="Widget.Cyber.Card">
+        <item name="cardBackgroundColor">@color/dock_bg</item>
+        <item name="strokeColor">@color/neon_cyan</item>
+        <item name="cardElevation">8dp</item>
+    </style>
+    <!-- Dock pencarian di bawah -->
+    <style name="Widget.Cyber.Card.Dock" parent="Widget.Cyber.Card">
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Large</item>
+        <item name="cardBackgroundColor">@color/dock_bg</item>
+        <item name="strokeColor">@color/neon_cyan</item>
+        <item name="cardElevation">8dp</item>
+    </style>
+
+    <!-- Chip kategori di atas dock -->
+    <style name="TextAppearance.Cyber.Chip" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="Widget.Cyber.Chip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">@color/dock_bg</item>
+        <item name="chipStrokeColor">@color/neon_cyan_dim</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.ExtraSmall</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cyber.Chip</item>
+        <item name="android:textColor">@color/cp_on_surface</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipIcon">@drawable/bg_chip_dot</item>
+        <item name="chipIconVisible">true</item>
+        <item name="chipIconSize">8dp</item>
+        <item name="iconStartPadding">10dp</item>
+        <item name="textStartPadding">8dp</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+    <style name="Widget.Cyber.Chip.Ai">
+        <item name="chipBackgroundColor">@color/cp_secondary_container</item>
+        <item name="chipStrokeColor">@color/neon_magenta_dim</item>
+        <item name="android:textColor">@color/neon_magenta</item>
+        <item name="chipIcon">@drawable/ic_chat</item>
+        <item name="chipIconTint">@color/neon_magenta</item>
+        <item name="chipIconSize">16dp</item>
+        <item name="textStartPadding">6dp</item>
+    </style>
+    <!-- Pilihan (jenis peta) di sheet Peta & Alat -->
+    <style name="Widget.Cyber.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_choice_bg</item>
+        <item name="chipStrokeColor">@color/chip_choice_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.ExtraSmall</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cyber.Chip</item>
+        <item name="android:textColor">@color/chip_choice_text</item>
+        <item name="checkedIconTint">@color/neon_cyan</item>
+        <item name="chipMinHeight">40dp</item>
+    </style>
     <style name="Widget.Cyber.Card" parent="Widget.Material3.CardView.Filled">
         <item name="shapeAppearance">@style/ShapeAppearance.Cyber.Card</item>
         <item name="strokeColor">@color/neon_cyan_dim</item>
@@ -193,6 +267,44 @@
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textColor">@color/cp_on_surface_var</item>
         <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <!-- Sheet bawah -->
+    <style name="TextAppearance.NaviMaps.SheetTitle" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textColor">@color/neon_cyan</item>
+    </style>
+    <style name="Widget.NaviMaps.SheetRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:drawableTint">@color/neon_cyan</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="ThemeOverlay.Cyber.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Cyber.BottomSheet</item>
+        <item name="android:navigationBarColor">@color/cp_surface_low</item>
+    </style>
+    <style name="Widget.Cyber.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/cp_surface_low</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cyber.SheetTop</item>
+    </style>
+    <style name="ShapeAppearance.Cyber.SheetTop" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerSizeTopRight">18dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
     </style>
 
     <style name="TextAppearance.NaviMaps.Attribution" parent="">

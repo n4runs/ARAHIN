@@ -46,7 +46,7 @@ public class RiwayatActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        NavBar.setup(this, NavBar.RIWAYAT, null); // layar tab: tanpa panah kembali, pakai tab bawah
 
         db = new DbHelper(this);
         tvTotalTrip = findViewById(R.id.tvTotalTrip);

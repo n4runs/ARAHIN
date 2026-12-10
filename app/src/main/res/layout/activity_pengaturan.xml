@@ -12,7 +12,6 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:navigationIcon="@drawable/ic_arrow_back"
         app:title="Pengaturan" />
 
     <ScrollView
@@ -66,6 +65,7 @@
                 android:id="@+id/rgModa"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
                 <RadioButton
@@ -73,21 +73,21 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🚗 Mobil" />
+                    android:text="Mobil" />
 
                 <RadioButton
                     android:id="@+id/rbSepeda"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🚲 Sepeda" />
+                    android:text="Sepeda" />
 
                 <RadioButton
                     android:id="@+id/rbJalan"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="🚶 Jalan" />
+                    android:text="Jalan" />
             </RadioGroup>
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -185,4 +185,7 @@
         android:layout_margin="16dp"
         android:onClick="simpan"
         android:text="Simpan pengaturan" />
+
+    <!-- tab bawah (sama dengan layar peta) -->
+    <include layout="@layout/view_bottom_nav" />
 </LinearLayout>
