@@ -64,6 +64,12 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <TextView
+            android:id="@+id/toolRekam"
+            style="@style/Widget.NaviMaps.SheetRow"
+            android:drawableStart="@drawable/ic_record"
+            android:text="Rekam jalan (jarak, pace, langkah)" />
+
+        <TextView
             android:id="@+id/toolGps"
             style="@style/Widget.NaviMaps.SheetRow"
             android:drawableStart="@drawable/ic_satellite"

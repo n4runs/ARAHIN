@@ -8,6 +8,10 @@
     <!-- sensor langkah (step detector) butuh izin aktivitas fisik sejak Android 10 -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Rekam Jalan: foreground service lokasi agar rekaman tetap jalan saat layar mati -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- sensor yang dipakai (tidak wajib ada, aplikasi tetap jalan tanpa salah satunya) -->
     <uses-feature android:name="android.hardware.sensor.compass" android:required="false" />
@@ -36,6 +40,14 @@
             android:name=".DetailTempatActivity"
             android:exported="false"
             android:parentActivityName=".FavoritActivity" />
+        <activity
+            android:name=".AktivitasActivity"
+            android:exported="false"
+            android:parentActivityName=".RiwayatActivity" />
+        <service
+            android:name=".RekamService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <activity
             android:name=".RiwayatActivity"
             android:exported="false"

@@ -134,6 +134,15 @@
         <item name="android:textSize">11sp</item>
     </style>
 
+    <!-- Angka statistik rekam jalan (kartu di peta & layar ringkasan) -->
+    <style name="TextAppearance.Cyber.RekamValue" parent="">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
     <!-- Kartu HUD kecil di atas peta (strip status, rail, quest): sudut terpotong kecil -->
     <style name="ShapeAppearance.Cyber.Hud" parent="">
         <item name="cornerFamily">cut</item>

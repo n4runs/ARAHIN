@@ -11,7 +11,30 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        app:title="Riwayat Perjalanan" />
+        app:title="Riwayat" />
+
+    <!-- Dua daftar: aktivitas Rekam Jalan dan perjalanan navigasi -->
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/tgRiwayat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="10dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabAktivitas"
+            style="@style/Widget.NaviMaps.ModeButton"
+            android:text="Aktivitas"
+            app:icon="@drawable/ic_walk" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTabPerjalanan"
+            style="@style/Widget.NaviMaps.ModeButton"
+            android:text="Perjalanan"
+            app:icon="@drawable/ic_navigation" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
     <!-- Statistik total: 3 kolom berbagi lebar (0dp + weight) -->
     <LinearLayout
@@ -23,7 +46,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
 
@@ -43,6 +66,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/lblTotal1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="perjalanan"
@@ -53,7 +77,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
@@ -74,6 +98,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/lblTotal2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="jarak tempuh GPS"
@@ -84,7 +109,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh">
@@ -105,6 +130,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/lblTotal3"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="langkah"

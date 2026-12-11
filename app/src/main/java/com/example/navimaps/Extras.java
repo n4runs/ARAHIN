@@ -28,6 +28,9 @@ public final class Extras {
     // dikirim ke MainActivity saat quest baru dimulai (peta menampilkan HUD & rute quest)
     public static final String QUEST_ID = "QUEST_ID";
 
+    // layar ringkasan Rekam Jalan
+    public static final String AKTIVITAS_ID = "AKTIVITAS_ID";
+
     private Extras() {}
 
     /** Intent eksplisit kembali ke peta untuk menjalankan quest. */

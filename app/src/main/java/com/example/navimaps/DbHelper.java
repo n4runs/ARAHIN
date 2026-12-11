@@ -13,14 +13,18 @@ import java.util.List;
  * Database lokal ARAHIN (materi P04: SQLiteOpenHelper + CRUD).
  *  - tabel tempat     : tempat favorit yang disimpan pengguna
  *  - tabel perjalanan : riwayat navigasi (jarak tempuh GPS, durasi, jumlah langkah)
+ *  - tabel quest      : AI Side Quest
+ *  - tabel aktivitas  : "Rekam Jalan" (jarak GPS, langkah, waktu bergerak) + tabel titik (jejak GPS-nya)
  */
 public class DbHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "db_arahin";
-    private static final int DB_VERSION = 2; // v2: tabel quest (fitur AI Side Quest)
+    private static final int DB_VERSION = 3; // v2: tabel quest, v3: aktivitas + titik (Rekam Jalan)
 
     public DbHelper(Context context) {
         super(context, DB_NAME, null, DB_VERSION);
+        // WAL: layar boleh membaca saat RekamService sedang menulis titik GPS di latar belakang
+        setWriteAheadLoggingEnabled(true);
     }
 
     @Override
@@ -50,6 +54,31 @@ public class DbHelper extends SQLiteOpenHelper {
                 + "selesai INTEGER, "
                 + "status TEXT)");
         createQuestTable(db);
+        createAktivitasTables(db);
+    }
+
+    private static void createAktivitasTables(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS aktivitas ("
+                + "_id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "nama TEXT, "
+                + "mulai INTEGER, "
+                + "selesai INTEGER, "
+                + "durasi INTEGER, "
+                + "jarak REAL, "
+                + "langkah INTEGER, "
+                + "sumber_langkah TEXT, "
+                + "jejak TEXT, "
+                + "status TEXT)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS titik ("
+                + "_id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "aktivitas_id INTEGER NOT NULL, "
+                + "lat REAL, "
+                + "lon REAL, "
+                + "alt REAL, "
+                + "waktu INTEGER, "
+                + "jarak REAL, "
+                + "durasi INTEGER)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_titik_aktivitas ON titik(aktivitas_id)");
     }
 
     private static void createQuestTable(SQLiteDatabase db) {
@@ -81,6 +110,156 @@ public class DbHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Upgrade tanpa menghapus data lama: cukup tambahkan tabel yang belum ada
         if (oldVersion < 2) createQuestTable(db);
+        if (oldVersion < 3) createAktivitasTables(db);
+    }
+
+    // ================================================================ AKTIVITAS (Rekam Jalan)
+
+    public long insertAktivitas(Aktivitas a) {
+        return getWritableDatabase().insert("aktivitas", null, toValues(a));
+    }
+
+    public void updateAktivitas(Aktivitas a) {
+        getWritableDatabase().update("aktivitas", toValues(a), "_id = ?", new String[]{String.valueOf(a.id)});
+    }
+
+    /** Hapus aktivitas beserta semua titik GPS-nya. */
+    public void deleteAktivitas(long id) {
+        SQLiteDatabase w = getWritableDatabase();
+        w.beginTransaction();
+        try {
+            w.delete("titik", "aktivitas_id = ?", new String[]{String.valueOf(id)});
+            w.delete("aktivitas", "_id = ?", new String[]{String.valueOf(id)});
+            w.setTransactionSuccessful();
+        } finally {
+            w.endTransaction();
+        }
+    }
+
+    /** Hapus semua aktivitas yang sudah selesai (rekaman yang sedang berjalan tidak ikut terhapus). */
+    public void deleteAllAktivitas() {
+        SQLiteDatabase w = getWritableDatabase();
+        w.beginTransaction();
+        try {
+            w.delete("titik", "aktivitas_id IN (SELECT _id FROM aktivitas WHERE status = ?)",
+                    new String[]{Aktivitas.SELESAI});
+            w.delete("aktivitas", "status = ?", new String[]{Aktivitas.SELESAI});
+            w.setTransactionSuccessful();
+        } finally {
+            w.endTransaction();
+        }
+    }
+
+    /** Simpan sekumpulan titik sekaligus (satu transaksi = cepat & hemat baterai). */
+    public void insertTitik(long aktivitasId, List<Aktivitas.Titik> pts) {
+        if (pts.isEmpty()) return;
+        SQLiteDatabase w = getWritableDatabase();
+        w.beginTransaction();
+        try {
+            ContentValues v = new ContentValues();
+            for (Aktivitas.Titik t : pts) {
+                v.clear();
+                v.put("aktivitas_id", aktivitasId);
+                v.put("lat", t.lat);
+                v.put("lon", t.lon);
+                v.put("alt", t.alt);
+                v.put("waktu", t.waktu);
+                v.put("jarak", t.jarak);
+                v.put("durasi", t.durasi);
+                w.insert("titik", null, v);
+            }
+            w.setTransactionSuccessful();
+        } finally {
+            w.endTransaction();
+        }
+    }
+
+    public List<Aktivitas.Titik> getTitik(long aktivitasId) {
+        List<Aktivitas.Titik> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("titik", new String[]{"lat", "lon", "alt", "waktu", "jarak", "durasi"},
+                "aktivitas_id = ?", new String[]{String.valueOf(aktivitasId)}, null, null, "_id")) {
+            while (c.moveToNext()) {
+                list.add(new Aktivitas.Titik(c.getDouble(0), c.getDouble(1), c.getDouble(2),
+                        c.getLong(3), c.getDouble(4), c.getLong(5)));
+            }
+        }
+        return list;
+    }
+
+    public Aktivitas getAktivitas(long id) {
+        try (Cursor c = getReadableDatabase().query("aktivitas", null, "_id = ?",
+                new String[]{String.valueOf(id)}, null, null, null)) {
+            return c.moveToFirst() ? readAktivitas(c) : null;
+        }
+    }
+
+    /** Aktivitas yang sudah selesai, terbaru dulu. */
+    public List<Aktivitas> getAllAktivitas() {
+        List<Aktivitas> list = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("aktivitas", null, "status = ?",
+                new String[]{Aktivitas.SELESAI}, null, null, "mulai DESC")) {
+            while (c.moveToNext()) list.add(readAktivitas(c));
+        }
+        return list;
+    }
+
+    /**
+     * Rekaman yang terputus (aplikasi dimatikan sistem / HP mati saat merekam) disimpan dengan data
+     * terakhir yang sempat tertulis. Rekaman tanpa gerakan berarti dibuang. Mengembalikan jumlah yang dipulihkan.
+     */
+    public int finalizeOrphanAktivitas() {
+        List<Aktivitas> orphans = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("aktivitas", null, "status = ?",
+                new String[]{Aktivitas.REKAM}, null, null, null)) {
+            while (c.moveToNext()) orphans.add(readAktivitas(c));
+        }
+        int n = 0;
+        for (Aktivitas a : orphans) {
+            List<Aktivitas.Titik> pts = getTitik(a.id);
+            if (pts.size() < 2) {
+                deleteAktivitas(a.id);
+                continue;
+            }
+            Aktivitas.Titik last = pts.get(pts.size() - 1);
+            a.jarak = Math.max(a.jarak, last.jarak);
+            a.durasi = Math.max(a.durasi, last.durasi);
+            a.selesai = Math.max(a.selesai, last.waktu);
+            a.jejak = Aktivitas.encodeJejak(pts, 120);
+            a.nama = Aktivitas.namaOtomatis(a.mulai, a.jarak, a.durasi, a.langkah);
+            a.status = Aktivitas.SELESAI;
+            updateAktivitas(a);
+            n++;
+        }
+        return n;
+    }
+
+    private static ContentValues toValues(Aktivitas a) {
+        ContentValues v = new ContentValues();
+        v.put("nama", a.nama);
+        v.put("mulai", a.mulai);
+        v.put("selesai", a.selesai);
+        v.put("durasi", a.durasi);
+        v.put("jarak", a.jarak);
+        v.put("langkah", a.langkah);
+        v.put("sumber_langkah", a.sumberLangkah);
+        v.put("jejak", a.jejak);
+        v.put("status", a.status);
+        return v;
+    }
+
+    private static Aktivitas readAktivitas(Cursor c) {
+        Aktivitas a = new Aktivitas();
+        a.id = c.getLong(c.getColumnIndexOrThrow("_id"));
+        a.nama = c.getString(c.getColumnIndexOrThrow("nama"));
+        a.mulai = c.getLong(c.getColumnIndexOrThrow("mulai"));
+        a.selesai = c.getLong(c.getColumnIndexOrThrow("selesai"));
+        a.durasi = c.getLong(c.getColumnIndexOrThrow("durasi"));
+        a.jarak = c.getDouble(c.getColumnIndexOrThrow("jarak"));
+        a.langkah = c.getInt(c.getColumnIndexOrThrow("langkah"));
+        a.sumberLangkah = c.getString(c.getColumnIndexOrThrow("sumber_langkah"));
+        a.jejak = c.getString(c.getColumnIndexOrThrow("jejak"));
+        a.status = c.getString(c.getColumnIndexOrThrow("status"));
+        return a;
     }
 
     // ================================================================ QUEST (CRUD)

@@ -37,4 +37,17 @@
     <string name="map_sheet_title">PETA &amp; ALAT</string>
     <string name="map_sheet_types">JENIS PETA</string>
     <string name="map_sheet_tools">ALAT</string>
+
+    <!-- Rekam Jalan -->
+    <string name="cd_rekam">Rekam jalan</string>
+    <string name="rekam_status_on">Merekam</string>
+    <string name="rekam_status_jeda">Dijeda</string>
+    <string name="rekam_status_gps">Menunggu GPS…</string>
+    <string name="rekam_km">km</string>
+    <string name="rekam_pace">pace /km</string>
+    <string name="rekam_langkah">langkah</string>
+    <string name="rekam_kadens">spm</string>
+    <string name="rekam_jeda">Jeda</string>
+    <string name="rekam_lanjut">Lanjut</string>
+    <string name="rekam_selesai">Selesai</string>
 </resources>

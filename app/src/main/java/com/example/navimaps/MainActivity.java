@@ -133,14 +133,14 @@ public class MainActivity extends AppCompatActivity {
      * Gaya OSM Humanitarian: warna lembut & rapi, gratis tanpa API key.
      * (CARTO tidak dipakai lagi: sekarang mewajibkan API key.)
      */
-    private static final OnlineTileSourceBase TILE_LIGHT = new XYTileSource(
+    static final OnlineTileSourceBase TILE_LIGHT = new XYTileSource(
             "OsmHot", 0, 19, 256, ".png", new String[]{
             "https://a.tile.openstreetmap.fr/hot/",
             "https://b.tile.openstreetmap.fr/hot/",
             "https://c.tile.openstreetmap.fr/hot/"}, ATTR_OSM);
 
     /** Matriks warna untuk mode gelap: balik terang-gelap, putar hue 180° (air tetap biru), sedikit diredupkan. */
-    private static ColorMatrixColorFilter darkFilter() {
+    static ColorMatrixColorFilter darkFilter() {
         ColorMatrix invert = new ColorMatrix(new float[]{
                 -1, 0, 0, 0, 255,
                 0, -1, 0, 0, 255,
@@ -293,6 +293,19 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvQuestXp, tvQuestJudul, tvQuestTempat, tvQuestLangkah, tvQuestArah, tvQuestKlaim;
     private LinearProgressIndicator pbQuest;
 
+    // Rekam Jalan (RekamService merekam; layar ini hanya menampilkan statistik & jejaknya)
+    private View cardRekam, vRekamDot;
+    private TextView tvRekamStatus, tvRekamWaktu, tvRekamJarak, tvRekamPace, tvRekamLangkah, tvRekamKadens;
+    private MaterialButton btnRekamJeda;
+    private Polyline rekamLine;
+    private long rekamLineId = -1;
+    private int rekamDrawn;
+    private boolean rekamShown, rekamBlink;
+
+    /** Izin tambahan sebelum merekam (notifikasi & aktivitas fisik); rekaman tetap dimulai walau ditolak. */
+    private final ActivityResultLauncher<String[]> rekamPermLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> startRekam());
+
     private final ActivityResultLauncher<String[]> permLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> {
                 if (hasLocationPermission()) enableLocation();
@@ -319,10 +332,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 
-        org.osmdroid.config.IConfigurationProvider osm = org.osmdroid.config.Configuration.getInstance();
-        osm.setUserAgentValue(Net.USER_AGENT);
-        osm.setOsmdroidBasePath(new File(getFilesDir(), "osmdroid"));
-        osm.setOsmdroidTileCache(new File(getCacheDir(), "tiles"));
+        setupOsm(this);
 
         setContentView(R.layout.activity_main);
         prefs = Prefs.get(this);
@@ -341,12 +351,25 @@ public class MainActivity extends AppCompatActivity {
         setupListeners();
         setupSensors();
 
+        if (!RekamService.isRecording()) {
+            int n = db.finalizeOrphanAktivitas();
+            if (n > 0) toast("Rekaman jalan yang terputus sudah disimpan di Riwayat");
+        }
+
         renderState();
         // dialog izin jangan menutupi layar pembuka: ditanyakan setelah layar pembuka meleleh
         if (splash == null) ensurePermission();
         else if (hasLocationPermission()) enableLocation();
         handleNavIntent(getIntent());
         if (savedInstanceState != null && destination == null) restoreDestination(savedInstanceState);
+    }
+
+    /** Konfigurasi osmdroid (user agent & folder cache tile); juga dipakai layar ringkasan aktivitas. */
+    static void setupOsm(android.content.Context c) {
+        org.osmdroid.config.IConfigurationProvider osm = org.osmdroid.config.Configuration.getInstance();
+        osm.setUserAgentValue(Net.USER_AGENT);
+        osm.setOsmdroidBasePath(new File(c.getFilesDir(), "osmdroid"));
+        osm.setOsmdroidTileCache(new File(c.getCacheDir(), "tiles"));
     }
 
     // ---------------------------------------------------------------- simpan/pulihkan tujuan
@@ -452,6 +475,15 @@ public class MainActivity extends AppCompatActivity {
         btnMute = findViewById(R.id.btnMute);
         groupAiReply = findViewById(R.id.groupAiReply);
         tvAiReply = findViewById(R.id.tvAiReply);
+        cardRekam = findViewById(R.id.cardRekam);
+        vRekamDot = findViewById(R.id.vRekamDot);
+        tvRekamStatus = findViewById(R.id.tvRekamStatus);
+        tvRekamWaktu = findViewById(R.id.tvRekamWaktu);
+        tvRekamJarak = findViewById(R.id.tvRekamJarak);
+        tvRekamPace = findViewById(R.id.tvRekamPace);
+        tvRekamLangkah = findViewById(R.id.tvRekamLangkah);
+        tvRekamKadens = findViewById(R.id.tvRekamKadens);
+        btnRekamJeda = findViewById(R.id.btnRekamJeda);
 
         gpsPanel = new GpsPanel(this, findViewById(R.id.cardGps),
                 () -> myLoc != null ? myLoc.getLastFix() : null);
@@ -718,6 +750,15 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnLayers).setOnClickListener(v -> showMapSheet());
+        findViewById(R.id.btnRekam).setOnClickListener(v -> onRekamClick());
+        btnRekamJeda.setOnClickListener(v -> {
+            RekamService r = RekamService.get();
+            if (r == null) return;
+            if (r.isPaused()) r.lanjut();
+            else r.jeda();
+            updateRekam();
+        });
+        findViewById(R.id.btnRekamSelesai).setOnClickListener(v -> onRekamSelesai());
         findViewById(R.id.btnStripGps).setOnClickListener(v -> {
             if (myLoc == null) ensurePermission();
             gpsPanel.toggle();
@@ -809,6 +850,8 @@ public class MainActivity extends AppCompatActivity {
         hub.start(); // daftarkan sensor saat layar aktif
         ui.removeCallbacks(stripTick);
         ui.post(stripTick);
+        ui.removeCallbacks(rekamTick);
+        ui.post(rekamTick);
         loadQuest(false); // quest mungkin diubah/dilewati di layar Side Quest
     }
 
@@ -816,6 +859,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         ui.removeCallbacks(stripTick);
+        ui.removeCallbacks(rekamTick);
         saveQuestProgress();
         IGeoPoint c = map.getMapCenter();
         prefs.edit().putFloat(Prefs.PETA_LAT, (float) c.getLatitude())
@@ -868,6 +912,7 @@ public class MainActivity extends AppCompatActivity {
         boolean explore = !hasDest && !results;
 
         cardStrip.setVisibility(navigating ? View.GONE : View.VISIBLE);
+        cardRekam.setVisibility(rekamShown && !navigating ? View.VISIBLE : View.GONE);
         cardBanner.setVisibility(navigating ? View.VISIBLE : View.GONE);
         if (hasDest) cardResults.setVisibility(View.GONE);
 
@@ -913,6 +958,10 @@ public class MainActivity extends AppCompatActivity {
         sw.setOnCheckedChangeListener((b, on) -> {
             poiLayer.setEnabled(on);
             prefs.edit().putBoolean(Prefs.POI, on).apply();
+        });
+        v.findViewById(R.id.toolRekam).setOnClickListener(x -> {
+            d.dismiss();
+            onRekamClick();
         });
         v.findViewById(R.id.toolGps).setOnClickListener(x -> {
             d.dismiss();
@@ -2373,6 +2422,168 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    // ---------------------------------------------------------------- rekam jalan
+
+    /** Tombol rekam: mulai merekam, atau (bila sudah merekam) tampilkan posisi & jejak. */
+    private void onRekamClick() {
+        if (RekamService.isRecording()) {
+            GeoPoint me = myLoc != null ? myLoc.getMyLocation() : null;
+            if (me != null) map.getController().animateTo(me, 17.0, 600L);
+            return;
+        }
+        if (!hasLocationPermission()) {
+            toast("Izinkan akses lokasi dulu untuk merekam jalan");
+            ensurePermission();
+            return;
+        }
+        if (!gpsPanel.gpsEnabled()) {
+            toast("GPS mati. Nyalakan lokasi di pengaturan HP untuk merekam");
+            return;
+        }
+        // izin pendukung ditanyakan sekali; ditolak pun rekaman tetap jalan
+        List<String> perms = new ArrayList<>();
+        if (android.os.Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                && !prefs.getBoolean("izin_notif_ditanya", false)) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (hub.stepSensorExists() && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
+                && !prefs.getBoolean("izin_langkah_rekam_ditanya", false)) {
+            perms.add(Manifest.permission.ACTIVITY_RECOGNITION);
+        }
+        if (perms.isEmpty()) {
+            startRekam();
+            return;
+        }
+        prefs.edit().putBoolean("izin_notif_ditanya", true).putBoolean("izin_langkah_rekam_ditanya", true).apply();
+        rekamPermLauncher.launch(perms.toArray(new String[0]));
+    }
+
+    private void startRekam() {
+        if (RekamService.isRecording() || !hasLocationPermission()) return;
+        RekamService.mulai(this);
+        GeoPoint me = myLoc != null ? myLoc.getMyLocation() : null;
+        if (me != null && !navigating) map.getController().animateTo(me, 17.0, 600L);
+        toast("Rekaman dimulai. Tetap jalan walau layar mati");
+        ui.removeCallbacks(rekamTick);
+        ui.postDelayed(rekamTick, 300);
+    }
+
+    private final Runnable rekamTick = new Runnable() {
+        @Override
+        public void run() {
+            updateRekam();
+            ui.postDelayed(this, 1000);
+        }
+    };
+
+    /** Perbarui kartu statistik & jejak di peta dari RekamService (tiap detik saat layar terlihat). */
+    private void updateRekam() {
+        RekamService r = RekamService.get();
+        boolean on = r != null;
+        if (on != rekamShown) {
+            rekamShown = on;
+            renderState();
+        }
+        if (!on) {
+            if (rekamLine != null) {
+                map.getOverlays().remove(rekamLine);
+                rekamLine = null;
+                rekamLineId = -1;
+                map.invalidate();
+            }
+            return;
+        }
+        long dur = r.getDurasi();
+        tvRekamWaktu.setText(Aktivitas.formatWaktu(dur));
+        tvRekamJarak.setText(Aktivitas.formatKm(r.getJarak()));
+        tvRekamPace.setText(Aktivitas.formatPace(r.getPaceSekarang()));
+        tvRekamLangkah.setText(String.format(ID, "%,d", r.getLangkah()));
+        int spm = dur < 10 ? 0 : Math.round(r.getLangkah() * 60f / dur);
+        tvRekamKadens.setText(spm > 0 ? String.valueOf(spm) : "–");
+
+        List<Aktivitas.Titik> pts = r.getTitik();
+        int color;
+        if (r.isPaused()) {
+            tvRekamStatus.setText(R.string.rekam_status_jeda);
+            color = R.color.neon_yellow;
+            vRekamDot.setAlpha(1f);
+        } else if (pts.isEmpty()) {
+            tvRekamStatus.setText(R.string.rekam_status_gps);
+            color = R.color.neon_yellow;
+            rekamBlink = !rekamBlink;
+            vRekamDot.setAlpha(rekamBlink ? 1f : 0.3f);
+        } else {
+            tvRekamStatus.setText(R.string.rekam_status_on);
+            color = R.color.neon_green;
+            rekamBlink = !rekamBlink;
+            vRekamDot.setAlpha(rekamBlink ? 1f : 0.3f);
+        }
+        int c = ContextCompat.getColor(this, color);
+        tvRekamStatus.setTextColor(c);
+        vRekamDot.setBackgroundTintList(android.content.res.ColorStateList.valueOf(c));
+        btnRekamJeda.setText(r.isPaused() ? R.string.rekam_lanjut : R.string.rekam_jeda);
+        btnRekamJeda.setIconResource(r.isPaused() ? R.drawable.ic_play : R.drawable.ic_pause);
+
+        // jejak di peta: hanya titik baru yang ditambahkan
+        if (rekamLine == null || rekamLineId != r.getAktivitasId()) {
+            if (rekamLine != null) map.getOverlays().remove(rekamLine);
+            rekamLine = makeLine(new ArrayList<>(), R.color.neon_green, 5);
+            rekamLineId = r.getAktivitasId();
+            rekamDrawn = 0;
+            int idx = myLoc != null ? map.getOverlays().indexOf(myLoc) : -1;
+            if (idx >= 0) map.getOverlays().add(idx, rekamLine);
+            else map.getOverlays().add(rekamLine);
+        }
+        if (pts.size() < rekamDrawn) { // titik awal yang salah dibuang service: gambar ulang
+            rekamLine.setPoints(new ArrayList<>());
+            rekamDrawn = 0;
+        }
+        if (pts.size() > rekamDrawn) {
+            for (int i = rekamDrawn; i < pts.size(); i++) {
+                rekamLine.addPoint(new GeoPoint(pts.get(i).lat, pts.get(i).lon));
+            }
+            rekamDrawn = pts.size();
+            map.invalidate();
+        }
+    }
+
+    private void onRekamSelesai() {
+        RekamService r = RekamService.get();
+        if (r == null) return;
+        boolean pendek = r.getJarak() < 50;
+        String info = String.format(ID, "%s km · %s · %,d langkah", Aktivitas.formatKm(r.getJarak()),
+                Aktivitas.formatWaktu(r.getDurasi()), r.getLangkah());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Selesai merekam?")
+                .setMessage(info + (pendek ? "\n\nRekaman ini masih sangat pendek (kurang dari 50 m)." : ""))
+                .setNegativeButton("Lanjut rekam", null)
+                .setNeutralButton("Buang", (d, w) -> new MaterialAlertDialogBuilder(this)
+                        .setTitle("Buang rekaman ini?")
+                        .setMessage("Jejak, jarak, dan langkah rekaman ini akan dihapus dan tidak bisa dikembalikan.")
+                        .setNegativeButton("Batal", null)
+                        .setPositiveButton("Buang", (d2, w2) -> {
+                            RekamService rr = RekamService.get();
+                            if (rr != null) rr.selesai(false);
+                            updateRekam();
+                            toast("Rekaman dibuang");
+                        })
+                        .show())
+                .setPositiveButton("Simpan", (d, w) -> {
+                    RekamService rr = RekamService.get();
+                    long id = rr != null ? rr.selesai(true) : -1;
+                    updateRekam();
+                    if (id > 0) {
+                        Intent i = new Intent(this, AktivitasActivity.class);
+                        i.putExtra(Extras.AKTIVITAS_ID, id);
+                        i.putExtra(AktivitasActivity.EXTRA_BARU, true);
+                        startActivity(i);
+                    }
+                })
+                .show();
+    }
+
     // ---------------------------------------------------------------- menu utama & layar lain
 
     /** Buka Activity lain dengan explicit intent; posisi GPS dititipkan lewat putExtra (P03). */
@@ -2649,6 +2860,14 @@ public class MainActivity extends AppCompatActivity {
                     hub.getAzimuth(), SensorActivity.namaArah(hub.getAzimuth())));
         }
         if (trip != null) sb.append("Langkah perjalanan ini: ").append(tripSteps()).append('\n');
+        RekamService rek = RekamService.get();
+        if (rek != null) {
+            sb.append("Sedang rekam jalan").append(rek.isPaused() ? " (dijeda)" : "").append(": ")
+                    .append(Aktivitas.formatKm(rek.getJarak())).append(" km, ")
+                    .append(Aktivitas.formatWaktu(rek.getDurasi())).append(", ")
+                    .append(rek.getLangkah()).append(" langkah, pace ")
+                    .append(Aktivitas.formatPace(rek.getPaceSekarang())).append(" /km\n");
+        }
         int xp = prefs.getInt(Prefs.XP, 0);
         sb.append("Gamifikasi: level ").append(Prefs.level(xp)).append(" (").append(Prefs.gelar(Prefs.level(xp)))
                 .append("), ").append(xp).append(" XP, streak ").append(Prefs.streakAktif(this)).append(" hari\n");
